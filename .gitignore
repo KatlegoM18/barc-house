@@ -7,6 +7,7 @@
 !/update_rooms.py
 !/BarcHouseWebsite/
 !/netlify-upload/
+!/docs/
 
 # The deployed copy: only its Netlify settings (the pages and photos are the
 # same as BarcHouseWebsite)
