@@ -1,0 +1,36 @@
+# Allow-list: everything is ignored unless listed below, so private files
+# (checklist, quotes, backups, other clients' projects, resident documents)
+# can never be committed by accident.
+/*
+!/.gitignore
+!/README.md
+!/update_rooms.py
+!/BarcHouseWebsite/
+!/netlify-upload/
+
+# The deployed copy: only its Netlify settings (the pages and photos are the
+# same as BarcHouseWebsite)
+/netlify-upload/*
+!/netlify-upload/_headers
+!/netlify-upload/_redirects
+
+# Portal: build output, IDE files and anything residents upload
+/BarcHouseWebsite/BarcHouse-backend/target/
+/BarcHouseWebsite/BarcHouse-backend/uploaded-documents/
+/BarcHouseWebsite/BarcHouse-backend/.vscode/
+/BarcHouseWebsite/BarcHouse-backend/.idea/
+*.iml
+
+# Secrets and local settings, wherever they appear
+.env
+*.env
+*.pem
+*.key
+*.p12
+*.jks
+application-local.properties
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini

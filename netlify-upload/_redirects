@@ -1,0 +1,2 @@
+# Old Netlify address: send visitors to the same page on barchouse.co.za
+https://barchouse.netlify.app/*  https://barchouse.co.za/:splat  301!

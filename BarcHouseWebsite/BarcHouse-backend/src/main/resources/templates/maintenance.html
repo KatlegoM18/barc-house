@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Maintenance Request | Barc House</title>
+    <link rel="icon" type="image/png" href="/images/BH-logo.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Mr+Dafoe&family=Syne:wght@600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/portal.css">
+    <script src="/js/csrf.js"></script>
+</head>
+
+<body>
+
+<!-- =========================
+     TOP BAR
+     ========================= -->
+
+<header class="topbar">
+    <div class="topbar-inner">
+
+        <a href="/" class="brand">
+            <img src="/images/logo-mark.png" alt="">
+            <span class="brand-text">
+                <span class="brand-name">Barc House</span>
+                <span class="brand-tag">Resident Portal</span>
+            </span>
+        </a>
+
+        <form action="/logout" th:action="@{/logout}" method="post">
+            <button type="submit" class="logout">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out
+            </button>
+        </form>
+
+    </div>
+</header>
+
+
+<main class="page narrow">
+
+    <a href="/" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i> Back to dashboard
+    </a>
+
+    <div class="page-head">
+        <div>
+            <h1>New maintenance request</h1>
+            <p>Tell us what needs to be repaired or fixed.</p>
+        </div>
+    </div>
+
+    <div class="card">
+
+        <div id="message" role="status" hidden></div>
+
+        <form id="maintenanceForm">
+
+            <div class="form-group">
+                <label for="description">What's the problem?</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    maxlength="1000"
+                    placeholder="Example: The shower in bathroom 2 is not producing hot water..."
+                    required></textarea>
+                <p class="field-help">
+                    Include where it is and anything that helps us find and fix it.
+                </p>
+            </div>
+
+            <!-- OPTIONAL PHOTO -->
+
+            <div class="form-group">
+                <span class="field-label">Photo <span class="optional">(optional)</span></span>
+
+                <input type="file" id="photo" name="photo" accept="image/*" class="sr-only">
+
+                <label class="photo-picker" id="photoPicker" for="photo">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>
+                        <strong>Add a photo of the problem</strong>
+                        <small>Take one now or choose from your gallery</small>
+                    </span>
+                </label>
+
+                <div class="photo-preview" id="photoPreview" hidden>
+                    <img id="photoPreviewImage" alt="The photo you've added">
+                    <button type="button" class="icon-button photo-remove" id="photoRemove" aria-label="Remove photo">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <p class="field-help">It helps management see what needs fixing before they come round.</p>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+
+                <button type="submit" class="submit-button" id="submitButton">
+                    Submit request <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+                <a href="/" class="btn btn-outline">Cancel</a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
+
+<script>
+
+    const maintenanceMessage =
+        document.getElementById("message");
+
+    function showMaintenanceMessage(text, type) {
+        maintenanceMessage.innerHTML =
+            '<i class="fa-solid ' +
+            (type === "success" ? "fa-circle-check" : "fa-circle-exclamation") +
+            '"></i><span></span>';
+        maintenanceMessage.querySelector("span").textContent = text;
+        maintenanceMessage.className = "alert alert-" + type;
+        maintenanceMessage.hidden = false;
+        maintenanceMessage.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+
+    // ==========================================
+    // PHOTO
+    // Phone photos are big, so the photo is made smaller
+    // (longest side 1600 px) before it's sent.
+    // ==========================================
+
+    const photoInput = document.getElementById("photo");
+    const photoPicker = document.getElementById("photoPicker");
+    const photoPreview = document.getElementById("photoPreview");
+    const photoPreviewImage = document.getElementById("photoPreviewImage");
+
+    let photoToSend = null;
+
+    function shrinkPhoto(file) {
+
+        return new Promise(resolve => {
+
+            const url = URL.createObjectURL(file);
+            const image = new Image();
+
+            image.onload = () => {
+
+                const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+                const canvas = document.createElement("canvas");
+                canvas.width = Math.round(image.width * scale);
+                canvas.height = Math.round(image.height * scale);
+                canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+
+                URL.revokeObjectURL(url);
+
+                canvas.toBlob(blob => resolve(blob
+                    ? new File([blob], "photo.jpg", { type: "image/jpeg" })
+                    : file), "image/jpeg", 0.85);
+            };
+
+            // A format this browser can't open: send it as it is
+            image.onerror = () => {
+                URL.revokeObjectURL(url);
+                resolve(file);
+            };
+
+            image.src = url;
+        });
+    }
+
+    photoInput.addEventListener("change", async () => {
+
+        const file = photoInput.files[0];
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            showMaintenanceMessage("Please choose a photo.", "error");
+            photoInput.value = "";
+            return;
+        }
+
+        photoToSend = await shrinkPhoto(file);
+
+        if (photoToSend.size > 10 * 1024 * 1024) {
+            showMaintenanceMessage("That photo is too big. The limit is 10 MB.", "error");
+            clearPhoto();
+            return;
+        }
+
+        photoPreviewImage.src = URL.createObjectURL(photoToSend);
+        photoPreview.hidden = false;
+        photoPicker.hidden = true;
+    });
+
+    function clearPhoto() {
+        photoToSend = null;
+        photoInput.value = "";
+        photoPreview.hidden = true;
+        photoPicker.hidden = false;
+    }
+
+    document.getElementById("photoRemove").addEventListener("click", clearPhoto);
+
+
+    // ==========================================
+    // SEND
+    // ==========================================
+
+    document.getElementById("maintenanceForm")
+        .addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            const button = document.getElementById("submitButton");
+            const form = new FormData();
+
+            form.append("description", document.getElementById("description").value.trim());
+
+            if (photoToSend) {
+                form.append("photo", photoToSend, photoToSend.name || "photo.jpg");
+            }
+
+            button.disabled = true;
+
+            try {
+
+                const response = await fetch("/api/maintenance", { method: "POST", body: form });
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Something went wrong. Please try again.");
+                }
+
+                showMaintenanceMessage(
+                    "Maintenance request submitted successfully! " +
+                    "You can follow its progress on your dashboard.",
+                    "success");
+
+                document.getElementById("description").value = "";
+                clearPhoto();
+
+            } catch (error) {
+
+                console.error(error);
+                showMaintenanceMessage(error.message, "error");
+            }
+
+            button.disabled = false;
+        });
+
+</script>
+
+</body>
+
+</html>

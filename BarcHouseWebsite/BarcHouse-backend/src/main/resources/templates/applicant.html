@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Applicant Portal | Barc House</title>
+    <link rel="icon" type="image/png" href="/images/BH-logo.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Mr+Dafoe&family=Syne:wght@600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/portal.css">
+    <script src="/js/csrf.js"></script>
+
+</head>
+
+
+<body>
+
+<!-- =========================
+     TOP BAR
+     ========================= -->
+
+<header class="topbar">
+    <div class="topbar-inner">
+
+        <div class="brand">
+            <img src="/images/logo-mark.png" alt="">
+            <span class="brand-text">
+                <span class="brand-name">Barc House</span>
+                <span class="brand-tag">Applicant Portal</span>
+            </span>
+        </div>
+
+        <div class="topbar-actions">
+
+            <a href="/change-password" class="btn btn-outline">
+                <i class="fa-solid fa-key"></i> <span>Change password</span>
+            </a>
+
+            <form action="/logout" th:action="@{/logout}" method="post">
+                <button type="submit" class="logout">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+</header>
+
+
+<main class="page">
+
+    <div class="page-head">
+        <div>
+            <h1>Welcome, <span id="firstName">applicant</span></h1>
+            <p id="roomLine">Your move-in documents in one place.</p>
+        </div>
+    </div>
+
+
+    <!-- =========================
+         PROGRESS
+         ========================= -->
+
+    <div id="stageBanner" class="card stage-banner" hidden></div>
+
+    <div class="card">
+
+        <div class="progress-head">
+            <h3>Your document checklist</h3>
+            <span id="progressText" class="progress-count">Loading…</span>
+        </div>
+
+        <div class="progress-bar" role="progressbar" aria-label="Documents done"
+             aria-valuemin="0" aria-valuemax="14" id="progressBar">
+            <span id="progressFill"></span>
+        </div>
+
+        <p class="card-sub">
+            Upload a PDF or a clear photo (JPG or PNG, up to 10 MB) for each item.
+            For the forms, download them, sign, and upload the signed copy.
+            Donna checks each document; if something needs changing she'll say what.
+        </p>
+
+        <div id="checklist" class="checklist">
+            <p class="empty">Loading your checklist…</p>
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         OTHER DOCUMENTS FROM BARC HOUSE
+         ========================= -->
+
+    <div id="otherCard" class="card" hidden>
+        <h3>Other documents from Barc House</h3>
+        <div id="otherDocuments" class="doc-list"></div>
+    </div>
+
+</main>
+
+
+<!-- One hidden file picker, reused by every Upload button -->
+<input type="file" id="filePicker" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" hidden>
+
+
+<script>
+
+// ==========================================
+// SAFE TEXT
+// ==========================================
+
+function escapeHtml(value) {
+
+    return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+
+const STATUS_TEXT = {
+    TO_DO: "To do",
+    WAITING: "With Donna",
+    REDO: "Needs redoing",
+    DONE: "Done",
+    NOT_NEEDED: "Not needed"
+};
+
+const REVIEW_TEXT = {
+    WAITING: "Waiting for Donna",
+    ACCEPTED: "Accepted",
+    REJECTED: "Sent back"
+};
+
+
+function formatSize(bytes) {
+    return bytes > 1024 * 1024
+        ? (bytes / 1024 / 1024).toFixed(1) + " MB"
+        : Math.max(1, Math.round(bytes / 1024)) + " KB";
+}
+
+function formatDate(value) {
+    return value ? new Date(value).toLocaleDateString(undefined,
+        { day: "numeric", month: "short", year: "numeric" }) : "";
+}
+
+function titleCase(value) {
+    value = String(value || "").toLowerCase();
+    return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+
+// ==========================================
+// LOAD
+// ==========================================
+
+let applicant = null;
+
+function loadChecklist() {
+
+    fetch("/api/applicant/me", { cache: "no-store" })
+        .then(response => {
+            if (!response.ok) throw new Error("Could not load your checklist");
+            return response.json();
+        })
+        .then(showApplicant)
+        .catch(error => {
+            console.error(error);
+            document.getElementById("checklist").innerHTML =
+                '<p class="empty">Unable to load your checklist. Please refresh the page.</p>';
+        });
+}
+
+
+function showApplicant(data) {
+
+    applicant = data;
+
+    const checklist = data.checklist;
+
+    document.getElementById("firstName").textContent =
+        String(data.name || "applicant").trim().split(/\s+/)[0];
+
+    document.getElementById("roomLine").textContent =
+        "Barc House " + titleCase(data.house) + ", room " + data.roomNumber +
+        " · username " + data.username;
+
+
+    // Progress
+
+    document.getElementById("progressText").textContent =
+        checklist.done + " of " + checklist.total + " done" +
+        (checklist.waiting ? " · " + checklist.waiting + " with Donna" : "");
+
+    document.getElementById("progressFill").style.width =
+        Math.round(checklist.done / checklist.total * 100) + "%";
+
+    document.getElementById("progressBar").setAttribute("aria-valuenow", checklist.done);
+
+
+    showStageBanner(data, checklist);
+
+
+    // Checklist items
+
+    const container = document.getElementById("checklist");
+    container.innerHTML = "";
+
+    checklist.items.forEach(item => container.appendChild(buildItem(item)));
+
+
+    // Anything else Barc House shared
+
+    const other = checklist.otherDocuments || [];
+    document.getElementById("otherCard").hidden = other.length === 0;
+    document.getElementById("otherDocuments").innerHTML =
+        other.map(doc => formRow(doc)).join("");
+}
+
+
+function showStageBanner(data, checklist) {
+
+    const banner = document.getElementById("stageBanner");
+
+    if (data.stage === "FINAL_APPROVED") {
+
+        banner.className = "card stage-banner stage-final";
+        banner.innerHTML =
+            '<div><h3><i class="fa-solid fa-circle-check"></i> You have final approval</h3>' +
+            '<p>Welcome to Barc House! The last step is to create your resident profile. ' +
+            'Your details are filled in for you, and your documents move across. ' +
+            'Donna will then switch your resident account on.</p></div>' +
+            '<a href="/register" class="request-button"><i class="fa-regular fa-user"></i> Create resident profile</a>';
+        banner.hidden = false;
+
+    } else if (checklist.complete) {
+
+        banner.className = "card stage-banner";
+        banner.innerHTML =
+            '<div><h3><i class="fa-solid fa-hourglass-half"></i> All documents accepted</h3>' +
+            '<p>Thank you! Donna will give you final approval soon, and you\'ll get an email when she does.</p></div>';
+        banner.hidden = false;
+
+    } else {
+        banner.hidden = true;
+    }
+}
+
+
+// ==========================================
+// ONE CHECKLIST ITEM
+// ==========================================
+
+function buildItem(item) {
+
+    const row = document.createElement("div");
+    row.className = "check-item check-" + item.status.toLowerCase().replace("_", "-");
+
+    const forms = item.forms || [];
+    const uploads = item.uploads || [];
+
+    let html =
+        '<div class="check-main">' +
+            '<span class="check-dot" aria-hidden="true"></span>' +
+            '<div class="check-text">' +
+                '<h4>' + escapeHtml(item.label) + '</h4>' +
+                '<p>' + escapeHtml(item.help) + '</p>' +
+            '</div>' +
+            '<span class="check-status">' + escapeHtml(STATUS_TEXT[item.status] || item.status) + '</span>' +
+        '</div>';
+
+
+    // Forms to download
+
+    if (item.hasForm && forms.length === 0) {
+        html += '<p class="check-note">Donna will add this form here soon.</p>';
+    }
+
+    if (forms.length) {
+        html += '<div class="doc-list">' + forms.map(doc => formRow(doc)).join("") + '</div>';
+    }
+
+
+    // What they've uploaded
+
+    if (uploads.length) {
+        html += '<div class="doc-list">' + uploads.map(doc => uploadRow(doc)).join("") + '</div>';
+    }
+
+
+    // Actions
+
+    const canUpload = item.status !== "DONE" && item.status !== "NOT_NEEDED";
+
+    html += '<div class="check-actions">';
+
+    if (canUpload) {
+        html +=
+            '<button type="button" class="btn btn-primary btn-sm" data-upload="' + escapeHtml(item.item) + '"' +
+            (forms.length ? ' data-reply="' + forms[0].id + '"' : '') + '>' +
+            '<i class="fa-solid fa-arrow-up-from-bracket"></i> ' +
+            (uploads.length ? "Upload another" : (item.hasForm ? "Upload signed copy" : "Upload")) +
+            '</button>';
+    }
+
+    if (item.optional) {
+        html +=
+            '<label class="check-optional">' +
+            '<input type="checkbox" data-not-needed="' + escapeHtml(item.item) + '"' +
+            (item.status === "NOT_NEEDED" ? " checked" : "") + '> ' +
+            'Not needed: I\'m not paying the rent myself</label>';
+    }
+
+    html += '</div>';
+
+    row.innerHTML = html;
+
+    return row;
+}
+
+
+function formRow(doc) {
+
+    return '<div class="doc-row doc-form">' +
+        '<i class="fa-regular fa-file-lines"></i>' +
+        '<span class="doc-name">' + escapeHtml(doc.title) +
+            '<small>From Barc House · ' + escapeHtml(formatDate(doc.uploadedAt)) + '</small></span>' +
+        '<a class="btn btn-outline btn-sm" href="' + escapeHtml(doc.downloadUrl) + '">' +
+            '<i class="fa-solid fa-download"></i> Download</a>' +
+        '</div>';
+}
+
+
+function uploadRow(doc) {
+
+    const review = doc.review || "WAITING";
+
+    return '<div class="doc-row">' +
+        '<i class="fa-regular fa-file"></i>' +
+        '<span class="doc-name">' +
+            '<a href="' + escapeHtml(doc.downloadUrl) + '?view=true" target="_blank" rel="noopener">' +
+            escapeHtml(doc.fileName) + '</a>' +
+            '<small>' + escapeHtml(formatSize(doc.sizeBytes)) + ' · ' + escapeHtml(formatDate(doc.uploadedAt)) + '</small>' +
+            (review === "REJECTED" && doc.reviewNote
+                ? '<span class="doc-note"><strong>Donna:</strong> ' + escapeHtml(doc.reviewNote) + '</span>'
+                : '') +
+        '</span>' +
+        '<span class="review-chip review-' + review.toLowerCase() + '">' + escapeHtml(REVIEW_TEXT[review]) + '</span>' +
+        (review !== "ACCEPTED"
+            ? '<button type="button" class="icon-button" title="Remove" aria-label="Remove ' +
+              escapeHtml(doc.fileName) + '" data-remove="' + doc.id + '"><i class="fa-regular fa-trash-can"></i></button>'
+            : '') +
+        '</div>';
+}
+
+
+// ==========================================
+// UPLOAD / REMOVE / NOT NEEDED
+// ==========================================
+
+const filePicker = document.getElementById("filePicker");
+let pendingUpload = null;
+
+document.getElementById("checklist").addEventListener("click", event => {
+
+    const uploadButton = event.target.closest("[data-upload]");
+    const removeButton = event.target.closest("[data-remove]");
+
+    if (uploadButton) {
+        pendingUpload = {
+            item: uploadButton.dataset.upload,
+            replyTo: uploadButton.dataset.reply || "",
+            button: uploadButton
+        };
+        filePicker.value = "";
+        filePicker.click();
+    }
+
+    if (removeButton && confirm("Remove this document?")) {
+        removeButton.disabled = true;
+        sendAndRefresh(fetch("/api/applicant/documents/" + removeButton.dataset.remove, { method: "DELETE" }));
+    }
+});
+
+
+document.getElementById("checklist").addEventListener("change", event => {
+
+    const box = event.target.closest("[data-not-needed]");
+    if (!box) return;
+
+    sendAndRefresh(fetch("/api/applicant/checklist/" + box.dataset.notNeeded +
+        "/not-needed?value=" + box.checked, { method: "PUT" }));
+});
+
+
+filePicker.addEventListener("change", () => {
+
+    const file = filePicker.files[0];
+    if (!file || !pendingUpload) return;
+
+    if (file.size > 10 * 1024 * 1024) {
+        alert("That file is too big. The limit is 10 MB.");
+        return;
+    }
+
+    const form = new FormData();
+    form.append("file", file);
+    form.append("item", pendingUpload.item);
+    if (pendingUpload.replyTo) form.append("replyToId", pendingUpload.replyTo);
+
+    pendingUpload.button.disabled = true;
+    pendingUpload.button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading…';
+
+    sendAndRefresh(fetch("/api/applicant/documents", { method: "POST", body: form }));
+});
+
+
+function sendAndRefresh(request) {
+
+    request
+        .then(async response => {
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.message || "Something went wrong. Please try again.");
+            showApplicant(data);
+        })
+        .catch(error => {
+            alert(error.message);
+            loadChecklist();
+        });
+}
+
+
+loadChecklist();
+
+</script>
+
+</body>
+
+</html>

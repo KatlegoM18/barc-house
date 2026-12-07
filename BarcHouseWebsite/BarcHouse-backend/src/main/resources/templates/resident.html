@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Resident Portal | Barc House</title>
+    <link rel="icon" type="image/png" href="/images/BH-logo.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Mr+Dafoe&family=Syne:wght@600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/portal.css">
+    <script src="/js/csrf.js"></script>
+
+</head>
+
+
+<body>
+
+<!-- =========================
+     TOP BAR
+     ========================= -->
+
+<header class="topbar">
+    <div class="topbar-inner">
+
+        <div class="brand">
+            <img src="/images/logo-mark.png" alt="">
+            <span class="brand-text">
+                <span class="brand-name">Barc House</span>
+                <span class="brand-tag">Resident Portal</span>
+            </span>
+        </div>
+
+        <div class="topbar-actions">
+
+            <a href="/change-password" class="btn btn-outline">
+                <i class="fa-solid fa-key"></i> <span>Change password</span>
+            </a>
+
+            <form action="/logout" th:action="@{/logout}" method="post">
+                <button type="submit" class="logout">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+</header>
+
+
+<main class="page">
+
+
+    <!-- =========================
+         WELCOME
+         ========================= -->
+
+    <div class="page-head">
+        <div>
+            <h1>Welcome, <span id="residentName">Resident</span></h1>
+            <p>Your room details and maintenance requests in one place.</p>
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+         MAINTENANCE SUMMARY
+         ========================================== -->
+
+    <div class="summary-grid">
+
+        <div class="summary-card total-card">
+            <p>Total requests</p>
+            <h3 id="totalRequests">0</h3>
+        </div>
+
+        <div class="summary-card submitted-card">
+            <p>Submitted</p>
+            <h3 id="submittedRequests">0</h3>
+        </div>
+
+        <div class="summary-card approved-card">
+            <p>Approved</p>
+            <h3 id="approvedRequests">0</h3>
+        </div>
+
+        <div class="summary-card fixed-card">
+            <p>Fixed</p>
+            <h3 id="fixedRequests">0</h3>
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         SUBMIT MAINTENANCE
+         ========================= -->
+
+    <div class="card maintenance-cta">
+
+        <div>
+            <h3>Something need fixing?</h3>
+            <p>Log a maintenance request and follow its progress here.</p>
+        </div>
+
+        <a href="/maintenance" class="request-button">
+            <i class="fa-solid fa-plus"></i> New maintenance request
+        </a>
+
+    </div>
+
+
+    <!-- =========================
+         ROOM INFORMATION
+         ========================= -->
+
+    <div class="card">
+
+        <h3>Your room</h3>
+
+        <div class="details">
+
+            <div class="detail">
+                <strong>Name</strong>
+                <span id="name">Loading...</span>
+            </div>
+
+            <div class="detail">
+                <strong>Email</strong>
+                <span id="email">Loading...</span>
+            </div>
+
+            <div class="detail">
+                <strong>House</strong>
+                <span id="house">Loading...</span>
+            </div>
+
+            <div class="detail">
+                <strong>Room number</strong>
+                <span id="roomNumber">Loading...</span>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         YOUR DOCUMENTS
+         ========================= -->
+
+    <div class="card">
+
+        <h3>Your documents</h3>
+
+        <p class="card-sub">
+            Your lease and anything Barc House needs you to sign. Download a
+            form, sign it, and upload the signed copy (PDF or photo, up to 10 MB).
+        </p>
+
+        <div id="formsFromBarcHouse" class="doc-list">
+            <p class="empty">Loading your documents...</p>
+        </div>
+
+        <h4 class="doc-subhead">Uploaded by you</h4>
+
+        <div id="myUploads" class="doc-list"></div>
+
+        <div class="check-actions" style="margin-left:0">
+            <button type="button" class="btn btn-outline btn-sm" id="uploadOtherButton">
+                <i class="fa-solid fa-arrow-up-from-bracket"></i> Upload another document
+            </button>
+        </div>
+
+    </div>
+
+    <input type="file" id="filePicker" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" hidden>
+
+
+    <!-- =========================
+         YOUR MAINTENANCE REQUESTS
+         ========================= -->
+
+    <div class="card">
+
+        <h3>Your maintenance requests</h3>
+
+        <div id="requestsContainer">
+            <p class="empty">Loading your requests...</p>
+        </div>
+
+    </div>
+
+
+</main>
+
+
+<script>
+
+// ==========================================
+// SAFE TEXT
+// Request text is shown as plain text, so it can
+// never run as code on this page.
+// ==========================================
+
+function escapeHtml(value) {
+
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+
+
+// ==========================================
+// LOAD RESIDENT INFORMATION
+// ==========================================
+
+function loadResidentInformation() {
+
+    fetch("/api/resident/me")
+
+        .then(response => {
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Could not load resident information"
+                );
+
+            }
+
+            return response.json();
+
+        })
+
+
+        .then(resident => {
+
+
+            document.getElementById(
+                "residentName"
+            ).textContent =
+                resident.name;
+
+
+            document.getElementById(
+                "name"
+            ).textContent =
+                resident.name;
+
+
+            document.getElementById(
+                "email"
+            ).textContent =
+                resident.email;
+
+
+            document.getElementById(
+                "house"
+            ).textContent =
+                resident.house;
+
+
+            document.getElementById(
+                "roomNumber"
+            ).textContent =
+                resident.roomNumber;
+
+
+        })
+
+
+        .catch(error => {
+
+            console.error(
+                "Resident information error:",
+                error
+            );
+
+        });
+
+}
+
+
+// ==========================================
+// UPDATE STATISTICS
+// ==========================================
+
+function updateStatistics(requests) {
+
+
+    const total =
+        requests.length;
+
+
+    const submitted =
+        requests.filter(
+            request =>
+                request.status === "SUBMITTED"
+        ).length;
+
+
+    const approved =
+        requests.filter(
+            request =>
+                request.status === "APPROVED"
+        ).length;
+
+
+    const fixed =
+        requests.filter(
+            request =>
+                request.status === "FIXED"
+        ).length;
+
+
+    document.getElementById(
+        "totalRequests"
+    ).textContent =
+        total;
+
+
+    document.getElementById(
+        "submittedRequests"
+    ).textContent =
+        submitted;
+
+
+    document.getElementById(
+        "approvedRequests"
+    ).textContent =
+        approved;
+
+
+    document.getElementById(
+        "fixedRequests"
+    ).textContent =
+        fixed;
+
+}
+
+
+// ==========================================
+// LOAD MAINTENANCE REQUESTS
+// ==========================================
+
+function loadMaintenanceRequests() {
+
+
+    const container =
+        document.getElementById(
+            "requestsContainer"
+        );
+
+
+    container.innerHTML =
+
+        '<p class="empty">' +
+        'Loading your requests...' +
+        '</p>';
+
+
+    fetch("/api/maintenance/my")
+
+        .then(response => {
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Could not load maintenance requests"
+                );
+
+            }
+
+            return response.json();
+
+        })
+
+
+        .then(requests => {
+
+
+            // Update the statistics
+
+            updateStatistics(
+                requests
+            );
+
+
+            // No requests
+
+            if (
+                requests.length === 0
+            ) {
+
+                container.innerHTML =
+
+                    '<p class="empty">' +
+                    'No maintenance requests yet.' +
+                    '</p>';
+
+                return;
+
+            }
+
+
+            // Clear loading message
+
+            container.innerHTML = "";
+
+
+            /*
+             * Requests are already sorted
+             * newest first by the backend.
+             */
+
+            requests.forEach(
+                request => {
+
+                    createRequestCard(
+                        request,
+                        container
+                    );
+
+                }
+            );
+
+
+        })
+
+
+        .catch(error => {
+
+            console.error(
+                "Maintenance request error:",
+                error
+            );
+
+
+            container.innerHTML =
+
+                '<p class="empty">' +
+                'Unable to load maintenance requests.' +
+                '</p>';
+
+        });
+
+}
+
+
+// ==========================================
+// CREATE REQUEST CARD
+// ==========================================
+
+function createRequestCard(
+    request,
+    container
+) {
+
+
+    const requestCard =
+        document.createElement(
+            "div"
+        );
+
+
+    requestCard.className =
+        "maintenance-request";
+
+
+    // ==========================================
+    // STATUS CLASS
+    // ==========================================
+
+    let statusClass =
+        "status-submitted";
+
+
+    if (
+        request.status === "APPROVED"
+    ) {
+
+        statusClass =
+            "status-approved";
+
+    }
+
+
+    if (
+        request.status === "REJECTED"
+    ) {
+
+        statusClass =
+            "status-rejected";
+
+    }
+
+
+    if (
+        request.status === "FIXED"
+    ) {
+
+        statusClass =
+            "status-fixed";
+
+    }
+
+
+    // ==========================================
+    // BASIC INFORMATION
+    // ==========================================
+
+    requestCard.innerHTML =
+
+        '<h4>' +
+
+        escapeHtml(request.description) +
+
+        '</h4>' +
+
+
+        '<div class="request-info">' +
+
+
+        '<span>' +
+
+        '<strong>Status:</strong> ' +
+
+        '<span class="status ' +
+
+        statusClass +
+
+        '">' +
+
+        escapeHtml(request.status) +
+
+        '</span>' +
+
+        '</span>' +
+
+
+        '<span>' +
+
+        '<strong>Submitted:</strong> ' +
+
+        (
+            request.submittedAt
+
+                ?
+
+                new Date(
+                    request.submittedAt
+                ).toLocaleString()
+
+                :
+
+                "Unknown"
+        ) +
+
+        '</span>' +
+
+
+        '<span>' +
+
+        '<strong>Request ID:</strong> ' +
+
+        request.id +
+
+        '</span>' +
+
+
+        '</div>';
+
+
+    // ==========================================
+    // PHOTO (if one was added)
+    // ==========================================
+
+    if (request.photoUrl) {
+
+        const photo = document.createElement("a");
+        photo.className = "request-photo";
+        photo.href = request.photoUrl;
+        photo.target = "_blank";
+        photo.rel = "noopener";
+        photo.title = "Open the photo";
+        photo.innerHTML = '<img src="' + escapeHtml(request.photoUrl) + '" alt="Your photo of the problem" loading="lazy">';
+
+        requestCard.appendChild(photo);
+    }
+
+
+    // ==========================================
+    // REJECTION REASON
+    // ==========================================
+
+    if (
+
+        request.status === "REJECTED" &&
+
+        request.rejectionReason
+
+    ) {
+
+
+        const reason =
+            document.createElement(
+                "div"
+            );
+
+
+        reason.className =
+            "rejection-reason";
+
+
+        reason.innerHTML =
+
+            '<strong>' +
+
+            'Rejection Reason' +
+
+            '</strong><br>' +
+
+            escapeHtml(request.rejectionReason);
+
+
+        requestCard.appendChild(
+            reason
+        );
+
+    }
+
+
+    // ==========================================
+    // FIXED INFORMATION
+    // ==========================================
+
+    if (
+
+        request.status === "FIXED" &&
+
+        request.fixedAt
+
+    ) {
+
+
+        const fixedInfo =
+            document.createElement(
+                "div"
+            );
+
+
+        fixedInfo.className =
+            "fixed-info";
+
+
+        fixedInfo.innerHTML =
+
+            '<strong>' +
+
+            'Maintenance Completed' +
+
+            '</strong><br>' +
+
+            'Fixed on: ' +
+
+            new Date(
+                request.fixedAt
+            ).toLocaleString();
+
+
+        requestCard.appendChild(
+            fixedInfo
+        );
+
+    }
+
+
+    // ==========================================
+    // DELETE REQUEST
+    // ==========================================
+
+    /*
+     * Only SUBMITTED requests can
+     * be deleted.
+     */
+
+    if (
+
+        request.status === "SUBMITTED"
+
+    ) {
+
+
+        const deleteButton =
+            document.createElement(
+                "button"
+            );
+
+
+        deleteButton.className =
+            "delete-button";
+
+
+        deleteButton.textContent =
+            "Delete Request";
+
+
+        deleteButton.addEventListener(
+            "click",
+            function () {
+
+
+                const confirmed =
+                    confirm(
+                        "Are you sure you want " +
+                        "to delete this maintenance " +
+                        "request?"
+                    );
+
+
+                if (!confirmed) {
+
+                    return;
+
+                }
+
+
+                deleteButton.disabled =
+                    true;
+
+
+                deleteButton.textContent =
+                    "Deleting...";
+
+
+                fetch(
+
+                    "/api/maintenance/" +
+
+                    request.id,
+
+                    {
+
+                        method: "DELETE"
+
+                    }
+
+                )
+
+
+                .then(response => {
+
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            "Failed to delete request"
+                        );
+
+                    }
+
+                })
+
+
+                .then(() => {
+
+
+                    /*
+                     * Reload the requests
+                     * and statistics.
+                     */
+
+                    loadMaintenanceRequests();
+
+                })
+
+
+                .catch(error => {
+
+
+                    console.error(
+                        error
+                    );
+
+
+                    deleteButton.disabled =
+                        false;
+
+
+                    deleteButton.textContent =
+                        "Delete Request";
+
+
+                    alert(
+                        "Unable to delete the " +
+                        "maintenance request."
+                    );
+
+                });
+
+
+            }
+        );
+
+
+        requestCard.appendChild(
+            deleteButton
+        );
+
+    }
+
+
+    // ==========================================
+    // ADD REQUEST CARD
+    // ==========================================
+
+    container.appendChild(
+        requestCard
+    );
+
+}
+
+
+// ==========================================
+// INITIAL PAGE LOAD
+// ==========================================
+
+loadResidentInformation();
+
+loadMaintenanceRequests();
+
+
+
+// ==========================================
+// YOUR DOCUMENTS
+// ==========================================
+
+const REVIEW_TEXT = {
+    WAITING: "Waiting for Donna",
+    ACCEPTED: "Accepted",
+    REJECTED: "Sent back"
+};
+
+function formatDate(value) {
+    return value ? new Date(value).toLocaleDateString(undefined,
+        { day: "numeric", month: "short", year: "numeric" }) : "";
+}
+
+function formatSize(bytes) {
+    return bytes > 1024 * 1024
+        ? (bytes / 1024 / 1024).toFixed(1) + " MB"
+        : Math.max(1, Math.round(bytes / 1024)) + " KB";
+}
+
+
+function loadDocuments() {
+
+    fetch("/api/resident/documents", { cache: "no-store" })
+        .then(response => {
+            if (!response.ok) throw new Error("Could not load documents");
+            return response.json();
+        })
+        .then(showDocuments)
+        .catch(error => {
+            console.error(error);
+            document.getElementById("formsFromBarcHouse").innerHTML =
+                '<p class="empty">Unable to load your documents.</p>';
+        });
+}
+
+
+function showDocuments(data) {
+
+    const forms = data.fromBarcHouse || [];
+    const uploads = data.uploads || [];
+
+    document.getElementById("formsFromBarcHouse").innerHTML = forms.length
+        ? forms.map(formRow).join("")
+        : '<p class="empty">Nothing from Barc House yet.</p>';
+
+    document.getElementById("myUploads").innerHTML = uploads.length
+        ? uploads.map(uploadRow).join("")
+        : '<p class="empty">You haven\'t uploaded anything yet.</p>';
+}
+
+
+function formRow(doc) {
+
+    const copies = doc.signedCopies || [];
+    const accepted = copies.some(copy => copy.review === "ACCEPTED");
+
+    let status = "";
+
+    if (doc.signatureRequired) {
+        status = accepted
+            ? '<span class="review-chip review-accepted">Signed</span>'
+            : copies.length
+                ? '<span class="review-chip review-' + copies[0].review.toLowerCase() + '">' +
+                  escapeHtml(REVIEW_TEXT[copies[0].review]) + '</span>'
+                : '<span class="review-chip review-waiting">To sign</span>';
+    }
+
+    return '<div class="doc-row doc-form">' +
+        '<i class="fa-regular fa-file-lines"></i>' +
+        '<span class="doc-name">' + escapeHtml(doc.title) +
+            '<small>From Barc House · ' + escapeHtml(formatDate(doc.uploadedAt)) + '</small>' +
+            (copies[0] && copies[0].review === "REJECTED" && copies[0].reviewNote
+                ? '<span class="doc-note"><strong>Donna:</strong> ' + escapeHtml(copies[0].reviewNote) + '</span>'
+                : '') +
+        '</span>' +
+        (status || '<span></span>') +
+        '<span class="doc-row-actions">' +
+            '<a class="btn btn-outline btn-sm" href="' + escapeHtml(doc.downloadUrl) + '">' +
+                '<i class="fa-solid fa-download"></i> Download</a>' +
+            (doc.signatureRequired && !accepted
+                ? '<button type="button" class="btn btn-primary btn-sm" data-reply="' + doc.id + '">' +
+                  '<i class="fa-solid fa-arrow-up-from-bracket"></i> Upload signed copy</button>'
+                : '') +
+        '</span>' +
+    '</div>';
+}
+
+
+function uploadRow(doc) {
+
+    const review = doc.review || "WAITING";
+
+    return '<div class="doc-row">' +
+        '<i class="fa-regular fa-file"></i>' +
+        '<span class="doc-name">' +
+            '<a href="' + escapeHtml(doc.downloadUrl) + '?view=true" target="_blank" rel="noopener">' +
+            escapeHtml(doc.title) + '</a>' +
+            '<small>' + escapeHtml(doc.fileName) + ' · ' + escapeHtml(formatSize(doc.sizeBytes)) +
+            ' · ' + escapeHtml(formatDate(doc.uploadedAt)) + '</small>' +
+            (review === "REJECTED" && doc.reviewNote
+                ? '<span class="doc-note"><strong>Donna:</strong> ' + escapeHtml(doc.reviewNote) + '</span>'
+                : '') +
+        '</span>' +
+        '<span class="review-chip review-' + review.toLowerCase() + '">' + escapeHtml(REVIEW_TEXT[review]) + '</span>' +
+        (review !== "ACCEPTED"
+            ? '<button type="button" class="icon-button" title="Remove" aria-label="Remove ' +
+              escapeHtml(doc.title) + '" data-remove="' + doc.id + '"><i class="fa-regular fa-trash-can"></i></button>'
+            : '<span></span>') +
+    '</div>';
+}
+
+
+// Uploads: a signed copy of a form, or any other document
+
+const filePicker = document.getElementById("filePicker");
+let pendingUpload = null;
+
+document.getElementById("formsFromBarcHouse").addEventListener("click", event => {
+
+    const button = event.target.closest("[data-reply]");
+    if (!button) return;
+
+    pendingUpload = { replyToId: button.dataset.reply };
+    filePicker.value = "";
+    filePicker.click();
+});
+
+document.getElementById("uploadOtherButton").addEventListener("click", () => {
+
+    const title = prompt("What is this document? (e.g. Proof of registration 2027)");
+    if (!title || !title.trim()) return;
+
+    pendingUpload = { title: title.trim() };
+    filePicker.value = "";
+    filePicker.click();
+});
+
+document.getElementById("myUploads").addEventListener("click", event => {
+
+    const button = event.target.closest("[data-remove]");
+    if (!button || !confirm("Remove this document?")) return;
+
+    sendDocuments(fetch("/api/resident/documents/" + button.dataset.remove, { method: "DELETE" }));
+});
+
+filePicker.addEventListener("change", () => {
+
+    const file = filePicker.files[0];
+    if (!file || !pendingUpload) return;
+
+    if (file.size > 10 * 1024 * 1024) {
+        alert("That file is too big. The limit is 10 MB.");
+        return;
+    }
+
+    const form = new FormData();
+    form.append("file", file);
+    if (pendingUpload.replyToId) form.append("replyToId", pendingUpload.replyToId);
+    if (pendingUpload.title) form.append("title", pendingUpload.title);
+
+    sendDocuments(fetch("/api/resident/documents", { method: "POST", body: form }));
+});
+
+function sendDocuments(request) {
+
+    request
+        .then(async response => {
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.message || "Something went wrong. Please try again.");
+            showDocuments(data);
+        })
+        .catch(error => {
+            alert(error.message);
+            loadDocuments();
+        });
+}
+
+loadDocuments();
+
+
+</script>
+
+
+</body>
+
+</html>

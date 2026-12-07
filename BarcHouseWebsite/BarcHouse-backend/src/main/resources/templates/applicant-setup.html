@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- The link's code is in the address; don't pass it on to other sites -->
+    <meta name="referrer" content="no-referrer">
+
+    <title>Choose your password | Barc House</title>
+    <link rel="icon" type="image/png" href="/images/BH-logo.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Mr+Dafoe&family=Syne:wght@600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/portal.css">
+    <script src="/js/csrf.js"></script>
+</head>
+
+<body>
+
+<div class="auth">
+
+    <aside class="auth-visual">
+
+        <div class="brand">
+            <img src="/images/logo-mark.png" alt="">
+            <span class="brand-text">
+                <span class="brand-name">Barc House</span>
+                <span class="brand-tag">Residence Portal</span>
+            </span>
+        </div>
+
+        <div>
+            <h2>You're nearly in.</h2>
+            <p>
+                Choose a password for your applicant portal, then upload the
+                documents on your checklist.
+            </p>
+        </div>
+
+    </aside>
+
+
+    <main class="auth-panel">
+        <div class="auth-card">
+
+            <div class="brand auth-mobile-brand">
+                <img src="/images/logo-mark.png" alt="">
+                <span class="brand-text">
+                    <span class="brand-name">Barc House</span>
+                    <span class="brand-tag">Residence Portal</span>
+                </span>
+            </div>
+
+
+            <!-- LINK EXPIRED OR USED -->
+
+            <div th:if="${!valid}">
+
+                <div class="auth-head">
+                    <h1>This link has expired</h1>
+                    <p>
+                        Password links work once, for 7 days. Ask Donna for a
+                        new one on 083 443 2592, or reply to your approval email.
+                    </p>
+                </div>
+
+                <a href="/login?as=applicant" class="btn btn-outline btn-block">
+                    Go to sign in
+                </a>
+
+            </div>
+
+
+            <!-- CHOOSE PASSWORD -->
+
+            <div th:if="${valid}">
+
+                <div class="auth-head">
+                    <h1>Hi <span th:text="${firstName}">there</span>, choose your password</h1>
+                    <p>You'll use it with this username to sign in.</p>
+                </div>
+
+                <p class="username-label">Your username</p>
+                <div class="username-display small" th:text="${username}">IRENE-(01)-(THANDI)</div>
+
+                <div id="message" class="message" role="alert"></div>
+
+                <form id="setupForm">
+
+                    <input type="hidden" id="code" th:value="${code}">
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" autocomplete="new-password"
+                               placeholder="At least 8 characters" minlength="8" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm password</label>
+                        <input type="password" id="confirmPassword" autocomplete="new-password"
+                               placeholder="Repeat your password" minlength="8" required>
+                    </div>
+
+                    <button type="submit" class="login-button" id="saveButton">
+                        Save password <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+    </main>
+
+</div>
+
+
+<script>
+
+    const setupForm = document.getElementById("setupForm");
+
+    if (setupForm) {
+
+        const message = document.getElementById("message");
+        const saveButton = document.getElementById("saveButton");
+
+        function showMessage(text) {
+            message.textContent = text;
+            message.className = "message error";
+        }
+
+        setupForm.addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            const password = document.getElementById("password").value;
+
+            if (password !== document.getElementById("confirmPassword").value) {
+                showMessage("Passwords do not match.");
+                return;
+            }
+
+            saveButton.disabled = true;
+
+            try {
+
+                const response = await fetch("/api/auth/applicant-setup", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        code: document.getElementById("code").value,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    window.location.replace("/login?as=applicant&setup");
+                    return;
+                }
+
+                showMessage(data.message || "Unable to save your password.");
+
+            } catch (error) {
+                showMessage("Unable to connect to the server.");
+            }
+
+            saveButton.disabled = false;
+        });
+    }
+
+</script>
+
+</body>
+
+</html>

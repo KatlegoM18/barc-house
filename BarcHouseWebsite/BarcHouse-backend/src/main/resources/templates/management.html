@@ -1,0 +1,3692 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Management | Barc House</title>
+    <link rel="icon" type="image/png" href="/images/BH-logo.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Mr+Dafoe&family=Syne:wght@600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/portal.css">
+    <script src="/js/csrf.js"></script>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     TOP BAR
+     ========================= -->
+
+<header class="topbar">
+    <div class="topbar-inner">
+
+        <div class="brand">
+            <img src="/images/logo-mark.png" alt="">
+            <span class="brand-text">
+                <span class="brand-name">Barc House</span>
+                <span class="brand-tag">Management</span>
+            </span>
+        </div>
+
+        <div class="topbar-actions">
+
+            <span class="role-pill">
+                <i class="fa-solid fa-user-shield"></i> Management
+            </span>
+
+            <a href="/change-password" class="btn btn-outline">
+                <i class="fa-solid fa-key"></i> <span>Change password</span>
+            </a>
+
+            <form action="/logout" th:action="@{/logout}" method="post">
+                <button class="logout" type="submit">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+</header>
+
+
+<main class="page">
+
+    <div class="page-head">
+        <div>
+            <h1>Dashboard</h1>
+            <p>Here's what needs your attention.</p>
+        </div>
+    </div>
+
+
+    <!-- =========================
+         TO DO
+         Everything waiting for management, in one list.
+         Each item opens its section.
+         ========================= -->
+
+    <section class="card todo-card" aria-labelledby="todoTitle">
+        <h2 id="todoTitle" class="todo-title">To do</h2>
+        <ul id="todoList" class="todo-list">
+            <li class="todo-empty">Checking…</li>
+        </ul>
+    </section>
+
+
+    <!-- =========================
+         MAINTENANCE
+         ========================= -->
+
+    <section class="card" id="maintenance">
+
+        <div class="section-header" onclick="toggleSection('maintenance')">
+
+            <h2><i class="fa-solid fa-screwdriver-wrench"></i> Maintenance <span id="maintenanceBadge" class="new-badge" hidden></span></h2>
+
+            <span id="maintenanceArrow" class="section-arrow">▶</span>
+
+        </div>
+
+        <div id="maintenanceSection" class="section-content collapsed">
+
+            <div class="filter-tabs" role="tablist" data-tabs="maintenance">
+                <button type="button" data-value="OPEN" aria-selected="true">To do <b></b></button>
+                <button type="button" data-value="FIXED" aria-selected="false">Fixed <b></b></button>
+                <button type="button" data-value="REJECTED" aria-selected="false">Rejected <b></b></button>
+                <button type="button" data-value="ALL" aria-selected="false">All <b></b></button>
+            </div>
+
+            <div id="requestsContainer" class="item-list">
+                <p class="empty">Loading maintenance requests...</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         ENQUIRIES
+         From the forms on the Irene and Karoo pages
+         ========================= -->
+
+    <section class="card" id="enquiries">
+
+        <div class="section-header" onclick="toggleSection('enquiries')">
+
+            <h2><i class="fa-regular fa-envelope"></i> Enquiries <span id="enquiriesBadge" class="new-badge" hidden></span></h2>
+
+            <span id="enquiriesArrow" class="section-arrow">▶</span>
+
+        </div>
+
+        <div id="enquiriesSection" class="section-content collapsed">
+
+            <p class="card-sub">
+                Questions sent from the Irene and Karoo pages. Answer by email or
+                WhatsApp, then mark them as answered.
+            </p>
+
+            <div class="filter-tabs" role="tablist" data-tabs="enquiries">
+                <button type="button" data-value="OPEN" aria-selected="true">To answer <b></b></button>
+                <button type="button" data-value="ANSWERED" aria-selected="false">Answered <b></b></button>
+                <button type="button" data-value="ALL" aria-selected="false">All <b></b></button>
+            </div>
+
+            <div id="enquiriesContainer" class="item-list">
+                <p class="empty">Loading enquiries...</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         APPLICATIONS
+         From the website's application form
+         ========================= -->
+
+    <section class="card" id="applications">
+
+        <div class="section-header" onclick="toggleSection('applications')">
+
+            <h2><i class="fa-solid fa-file-signature"></i> Applications <span id="applicationsBadge" class="new-badge" hidden></span></h2>
+
+            <span id="applicationsArrow" class="section-arrow">▶</span>
+
+        </div>
+
+        <div id="applicationsSection" class="section-content collapsed">
+
+            <p class="card-sub">
+                From the website's application form. Approving someone gives them an
+                applicant account for their move-in documents (see Moving in).
+            </p>
+
+            <div class="filter-tabs" role="tablist" data-tabs="applications">
+                <button type="button" data-value="OPEN" aria-selected="true">To review <b></b></button>
+                <button type="button" data-value="APPROVED" aria-selected="false">Approved <b></b></button>
+                <button type="button" data-value="DECLINED" aria-selected="false">Declined <b></b></button>
+                <button type="button" data-value="ALL" aria-selected="false">All <b></b></button>
+            </div>
+
+            <div id="applicationsContainer" class="item-list">
+                <p class="empty">Loading applications...</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         MOVING IN
+         Approved applicants uploading their checklist
+         ========================= -->
+
+    <section class="card" id="applicants">
+
+        <div class="section-header" onclick="toggleSection('applicants')">
+
+            <h2><i class="fa-solid fa-file-circle-check"></i> Moving in <span id="applicantsBadge" class="new-badge" hidden></span></h2>
+
+            <span id="applicantsArrow" class="section-arrow">▶</span>
+
+        </div>
+
+        <div id="applicantsSection" class="section-content collapsed">
+
+            <p class="card-sub">
+                Approved applicants and their document checklist. Open a checklist to
+                check their uploads and give final approval.
+            </p>
+
+            <div id="applicantsContainer">
+                <p class="empty">Loading applicants...</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         RESIDENTS
+         ========================= -->
+
+    <section class="card" id="residents">
+
+        <div class="section-header" onclick="toggleSection('residents')">
+
+            <h2><i class="fa-solid fa-users"></i> Residents <span id="residentsBadge" class="new-badge" hidden></span></h2>
+
+            <span id="residentsArrow" class="section-arrow">▶</span>
+
+        </div>
+
+        <div id="residentsSection" class="section-content collapsed">
+
+            <div id="resetRequestsNotice" class="alert alert-info" role="status" hidden>
+                <i class="fa-solid fa-key"></i>
+                <span id="resetRequestsText"></span>
+            </div>
+
+            <div class="filter-tabs" role="tablist" data-tabs="residents">
+                <button type="button" data-value="ALL" aria-selected="true">All <b></b></button>
+                <button type="button" data-value="PENDING" aria-selected="false">To approve <b></b></button>
+                <button type="button" data-value="ACTIVE" aria-selected="false">Active <b></b></button>
+                <button type="button" data-value="INACTIVE" aria-selected="false">Inactive <b></b></button>
+            </div>
+
+            <div class="resident-controls">
+
+                <div class="search-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input
+                        type="text"
+                        id="residentSearch"
+                        class="resident-search"
+                        placeholder="Search by name, house, room, email...">
+                </div>
+
+                <span id="residentCount" class="resident-count">Loading residents...</span>
+
+                <button type="button" class="add-resident-button" onclick="openAddResidentForm()">
+                    <i class="fa-solid fa-plus"></i> Add Resident
+                </button>
+
+
+                <!-- ADD / EDIT RESIDENT -->
+
+                <div id="residentFormContainer" class="resident-form-container collapsed">
+
+                    <h3 id="residentFormTitle">Add Resident</h3>
+
+                    <div class="resident-form-grid">
+
+                        <input type="text" id="residentNameInput" placeholder="Full name" required>
+
+                        <input type="email" id="residentEmailInput" placeholder="Email" required>
+
+                        <input type="text" id="residentHouseInput" placeholder="House" required>
+
+                        <input type="text" id="residentRoomInput" placeholder="Room number" required>
+
+                        <input type="text" id="residentUsernameInput" placeholder="Username" required>
+
+                        <input type="password" id="residentPasswordInput" placeholder="Password (at least 8 characters)" minlength="8" required>
+
+                    </div>
+
+                    <div class="resident-form-buttons">
+
+                        <button type="button" class="save-resident-button" onclick="saveResident()">
+                            Save Resident
+                        </button>
+
+                        <button type="button" class="cancel-resident-button" onclick="closeResidentForm()">
+                            Cancel
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="resident-table-container">
+
+                <table class="resident-table">
+
+                    <thead>
+                        <tr>
+                            <th>Resident</th>
+                            <th>Room</th>
+                            <th>Username</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="residentsContainer">
+                        <tr>
+                            <td colspan="5" class="empty">Loading residents...</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================
+         FORMS & DOCUMENTS
+         Uploads waiting for a check, and forms for everyone
+         ========================= -->
+
+    <section class="card" id="documents">
+
+        <div class="section-header" onclick="toggleSection('documents')">
+
+            <h2><i class="fa-solid fa-folder-open"></i> Forms &amp; documents <span id="documentsBadge" class="new-badge" hidden></span></h2>
+
+            <span id="documentsArrow" class="section-arrow">▶</span>
+
+        </div>
+
+        <div id="documentsSection" class="section-content collapsed doc-panel">
+
+            <h3>Waiting for your check</h3>
+            <div id="waitingDocuments" class="doc-list">
+                <p class="empty">Loading...</p>
+            </div>
+
+            <div class="section-row">
+                <h3>Forms everyone gets</h3>
+                <button type="button" class="btn btn-primary btn-sm" id="showSharedUpload" aria-expanded="false" aria-controls="sharedUploadForm">
+                    <i class="fa-solid fa-plus"></i> Send a form to everyone
+                </button>
+            </div>
+
+            <form id="sharedUploadForm" class="doc-upload-form" hidden>
+
+                <p class="field-help full">
+                    For a form everyone signs (Addendum A, internet agreement, inventory…),
+                    choose its checklist item. To send something to one person, like their
+                    lease, use Documents on their row in Moving in or Residents.
+                </p>
+
+                <label>
+                    For
+                    <select name="audience">
+                        <option value="ALL_APPLICANTS">Everyone moving in</option>
+                        <option value="ALL_RESIDENTS">All residents</option>
+                    </select>
+                </label>
+
+                <label>
+                    Checklist item
+                    <select name="item" data-item-select>
+                        <option value="">Not a checklist item</option>
+                    </select>
+                </label>
+
+                <label class="full">
+                    Name (optional for checklist items)
+                    <input type="text" name="title" maxlength="120" placeholder="e.g. House rules 2027">
+                </label>
+
+                <label class="full">
+                    File (PDF, Word or photo, up to 10 MB)
+                    <input type="file" name="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required>
+                </label>
+
+                <label class="inline full">
+                    <input type="checkbox" name="signatureRequired" value="true">
+                    They need to sign it and upload it back
+                </label>
+
+                <div class="full">
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="fa-solid fa-arrow-up-from-bracket"></i> Upload
+                    </button>
+                </div>
+
+            </form>
+
+            <h4 class="doc-subhead">For everyone moving in</h4>
+            <div id="sharedApplicantDocs" class="doc-list"></div>
+
+            <h4 class="doc-subhead">For all residents</h4>
+            <div id="sharedResidentDocs" class="doc-list"></div>
+
+        </div>
+
+    </section>
+
+
+</main>
+
+
+<!-- ==========================================
+     POP-UP (approval, checklist, documents)
+     Filled in by the scripts below.
+     ========================================== -->
+
+<div id="docModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="docModalTitle" hidden>
+    <div class="modal-panel">
+        <button type="button" class="icon-button modal-close" aria-label="Close" onclick="closeDocModal()">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div id="docModalBody"></div>
+    </div>
+</div>
+
+
+<script>
+
+    // ==========================================
+    // SAFE TEXT
+    // Data typed by applicants and residents is shown as
+    // plain text, so it can never run as code on this page.
+    // ==========================================
+
+    function escapeHtml(value) {
+
+        return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+
+    // ==========================================
+    // "NEW" TAGS ON SECTION HEADERS
+    // Sections start closed. A tag shows how many items
+    // in a section still need management's attention:
+    //   maintenance  - requests still SUBMITTED
+    //   applications - applications still NEW
+    //   residents    - profiles awaiting approval,
+    //                  plus password reset requests
+    // ==========================================
+
+    function updateSectionBadge(key, count) {
+
+        const badge =
+            document.getElementById(key + "Badge");
+
+        if (!badge) return;
+
+        badge.hidden = count === 0;
+        badge.textContent = count + " new";
+    }
+
+
+    function countNewResidents(residents) {
+
+        return (residents || []).filter(
+            resident => resident.pending || resident.resetRequestedAt
+        ).length;
+    }
+
+
+    // ==========================================
+    // BARC HOUSE POP-UPS
+    // Used instead of the browser's plain alert, confirm and
+    // prompt boxes. Each one returns a Promise:
+    //   bhAlert(message)            -> when closed
+    //   bhConfirm(message, options) -> true / false
+    //   bhPrompt(message, options)  -> the text, or null
+    //   bhChoice(message, options)  -> the chosen value, or null
+    // ==========================================
+
+    function bhDialog({ title, message, icon, tone, input, buttons, cancelValue }) {
+
+        return new Promise(resolve => {
+
+            const overlay = document.createElement("div");
+            overlay.className = "bh-dialog-overlay";
+
+            overlay.innerHTML =
+                '<div class="bh-dialog' + (tone ? ' is-' + tone : '') + '" role="dialog" aria-modal="true" aria-labelledby="bhDialogTitle">' +
+                    '<span class="bh-dialog-icon" aria-hidden="true"><i class="fa-solid ' + icon + '"></i></span>' +
+                    '<h2 id="bhDialogTitle">' + escapeHtml(title) + '</h2>' +
+                    (message ? '<p class="bh-dialog-text">' + escapeHtml(message).replace(/\n/g, "<br>") + '</p>' : '') +
+                    (input
+                        ? '<label class="bh-dialog-field"><span class="sr-only">' + escapeHtml(title) + '</span>' +
+                          '<textarea rows="3" maxlength="' + (input.maxLength || 500) + '" placeholder="' +
+                          escapeHtml(input.placeholder || "") + '"></textarea></label>' +
+                          '<p class="bh-dialog-error" hidden>Please write a short note first.</p>'
+                        : '') +
+                    '<div class="bh-dialog-buttons' + (buttons.length > 2 ? ' is-stacked' : '') + '">' +
+                        buttons.map((button, index) =>
+                            '<button type="button" class="' + button.className + '" data-index="' + index + '">' +
+                            escapeHtml(button.label) + '</button>').join("") +
+                    '</div>' +
+                '</div>';
+
+            document.body.appendChild(overlay);
+
+            const previousFocus = document.activeElement;
+            const field = overlay.querySelector("textarea");
+
+            function close(value) {
+                document.removeEventListener("keydown", onKey, true);
+                overlay.remove();
+                if (previousFocus && previousFocus.focus) previousFocus.focus();
+                resolve(value);
+            }
+
+            function choose(button) {
+
+                // A note is required before sending
+                if (field && button.submit) {
+                    const text = field.value.trim();
+                    if (!text) {
+                        overlay.querySelector(".bh-dialog-error").hidden = false;
+                        field.focus();
+                        return;
+                    }
+                    return close(text);
+                }
+
+                close(button.value);
+            }
+
+            overlay.addEventListener("click", event => {
+                const button = event.target.closest("[data-index]");
+                if (button) return choose(buttons[button.dataset.index]);
+                if (event.target === overlay) close(cancelValue);
+            });
+
+            function onKey(event) {
+
+                if (event.key === "Escape") {
+                    event.stopPropagation();
+                    close(cancelValue);
+                }
+
+                // Enter sends a note (Shift+Enter for a new line)
+                if (event.key === "Enter" && field && !event.shiftKey && event.target === field) {
+                    event.preventDefault();
+                    choose(buttons.find(button => button.submit));
+                }
+
+                // Keep Tab inside the pop-up
+                if (event.key === "Tab") {
+                    const focusable = [...overlay.querySelectorAll("textarea, button")];
+                    const first = focusable[0];
+                    const last = focusable[focusable.length - 1];
+                    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+                    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+                }
+            }
+
+            document.addEventListener("keydown", onKey, true);
+
+            (field || overlay.querySelector(".is-main") || overlay.querySelector("button")).focus();
+        });
+    }
+
+    function bhAlert(message, options = {}) {
+        return bhDialog({
+            title: options.title || "Please note",
+            message: message,
+            icon: options.icon || "fa-circle-info",
+            buttons: [{ label: "OK", className: "btn btn-primary is-main", value: true }],
+            cancelValue: true
+        });
+    }
+
+    function bhConfirm(message, options = {}) {
+        return bhDialog({
+            title: options.title || "Are you sure?",
+            message: message,
+            icon: options.danger ? "fa-triangle-exclamation" : (options.icon || "fa-circle-question"),
+            tone: options.danger ? "danger" : "",
+            buttons: [
+                { label: options.cancelLabel || "Cancel", className: "btn btn-outline", value: false },
+                { label: options.okLabel || "Yes", className: (options.danger ? "btn bh-danger" : "btn btn-primary") + " is-main", value: true }
+            ],
+            cancelValue: false
+        });
+    }
+
+    function bhPrompt(message, options = {}) {
+        return bhDialog({
+            title: options.title || "Add a note",
+            message: message,
+            icon: options.icon || "fa-pen",
+            input: { placeholder: options.placeholder, maxLength: options.maxLength },
+            buttons: [
+                { label: "Cancel", className: "btn btn-outline", value: null },
+                { label: options.okLabel || "Send", className: "btn btn-primary is-main", submit: true }
+            ],
+            cancelValue: null
+        });
+    }
+
+    function bhChoice(message, options) {
+        return bhDialog({
+            title: options.title,
+            message: message,
+            icon: options.icon || "fa-circle-question",
+            buttons: [{ label: "Cancel", className: "btn btn-outline", value: null }].concat(
+                options.choices.map(choice => ({
+                    label: choice.label,
+                    className: "btn " + (choice.main ? "btn-primary is-main" : "btn-outline"),
+                    value: choice.value
+                }))),
+            cancelValue: null
+        });
+    }
+
+    // Every message on this page uses the Barc House pop-up
+    window.alert = message => { bhAlert(String(message)); };
+
+
+    // ==========================================
+    // SMALL HELPERS
+    // ==========================================
+
+    // "22 Oct 2026"
+    function niceDate(value) {
+        return value ? new Date(value).toLocaleDateString(undefined,
+            { day: "numeric", month: "short", year: "numeric" }) : "";
+    }
+
+    // "KAROO" -> "Karoo"
+    function niceWord(value) {
+        value = String(value || "").toLowerCase();
+        return value.charAt(0).toUpperCase() + value.slice(1);
+    }
+
+    function emptyText(text) {
+        return '<p class="empty">' + escapeHtml(text) + '</p>';
+    }
+
+    // South African numbers: 082 123 4567 -> https://wa.me/27821234567
+    function whatsAppLink(phone) {
+
+        let digits = String(phone || "").replace(/\D/g, "");
+
+        if (digits.startsWith("0") && digits.length === 10) digits = "27" + digits.slice(1);
+
+        return digits.length >= 10 && digits.length <= 15 ? "https://wa.me/" + digits : "";
+    }
+
+    // Email and phone as links: tap to email, tap to WhatsApp
+    function contactLinks(email, phone) {
+
+        const parts = [];
+        const whatsapp = whatsAppLink(phone);
+
+        if (email) {
+            parts.push('<a href="mailto:' + encodeURIComponent(email) + '">' + escapeHtml(email) + '</a>');
+        }
+
+        if (phone) {
+            parts.push(whatsapp
+                ? '<a href="' + whatsapp + '" target="_blank" rel="noopener" title="Open in WhatsApp">' +
+                  '<i class="fa-brands fa-whatsapp"></i> ' + escapeHtml(phone) + '</a>'
+                : escapeHtml(phone));
+        }
+
+        return parts.join(" · ");
+    }
+
+
+    // ==========================================
+    // TO DO LIST
+    // Each section reports how many things are waiting;
+    // the list at the top says it in plain words, and
+    // each item opens its section.
+    // ==========================================
+
+    const todoCounts = {};
+
+    const TODO_TEXT = {
+        maintenanceNew:   ["maintenance",  n => n + (n === 1 ? " maintenance request" : " maintenance requests") + " to approve or reject"],
+        enquiries:        ["enquiries",    n => n + (n === 1 ? " enquiry" : " enquiries") + " to answer"],
+        applications:     ["applications", n => n + (n === 1 ? " new application" : " new applications") + " to review"],
+        documents:        ["documents",    n => n + (n === 1 ? " uploaded document" : " uploaded documents") + " to check"],
+        finalApproval:    ["applicants",   n => n + (n === 1 ? " applicant is" : " applicants are") + " ready for final approval"],
+        applicantResets:  ["applicants",   n => n + (n === 1 ? " applicant needs" : " applicants need") + " a new password link"],
+        residentsPending: ["residents",    n => n + (n === 1 ? " new resident profile" : " new resident profiles") + " to approve"],
+        residentResets:   ["residents",    n => n + (n === 1 ? " resident has" : " residents have") + " asked for a password reset"],
+        maintenanceFix:   ["maintenance",  n => n + (n === 1 ? " approved repair" : " approved repairs") + " to mark as fixed when done"]
+    };
+
+    function setTodo(key, count) {
+        todoCounts[key] = count;
+        renderTodo();
+    }
+
+    function renderTodo() {
+
+        const list = document.getElementById("todoList");
+        const waiting = Object.keys(TODO_TEXT).filter(key => todoCounts[key] > 0);
+
+        if (waiting.length === 0) {
+            list.innerHTML = Object.keys(todoCounts).length
+                ? '<li class="todo-empty"><i class="fa-solid fa-circle-check"></i> All caught up. Nothing is waiting for you.</li>'
+                : '<li class="todo-empty">Checking…</li>';
+            return;
+        }
+
+        list.innerHTML = waiting.map(key => {
+            const [section, text] = TODO_TEXT[key];
+            return '<li><button type="button" onclick="openSection(\'' + section + '\')">' +
+                escapeHtml(text(todoCounts[key])) + ' <span aria-hidden="true">→</span></button></li>';
+        }).join("");
+    }
+
+    // Open a section (if closed) and scroll to it
+    function openSection(key) {
+
+        const section = document.getElementById(key + "Section");
+
+        if (section.classList.contains("collapsed")) {
+            toggleSection(key);
+        }
+
+        document.getElementById(key).scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+
+    // ==========================================
+    // FILTER TABS ("To do (2) · Fixed · All")
+    // ==========================================
+
+    const listFilters = {
+        maintenance: "OPEN",
+        enquiries: "OPEN",
+        applications: "OPEN",
+        residents: "ALL"
+    };
+
+    const listRenderers = {};
+
+    function setTabCounts(key, counts) {
+        document.querySelectorAll('[data-tabs="' + key + '"] button').forEach(button => {
+            const count = counts[button.dataset.value];
+            button.querySelector("b").textContent = count ? count : "";
+        });
+    }
+
+    document.addEventListener("click", event => {
+
+        const button = event.target.closest(".filter-tabs button");
+        if (!button) return;
+
+        const key = button.parentElement.dataset.tabs;
+        listFilters[key] = button.dataset.value;
+
+        button.parentElement.querySelectorAll("button").forEach(tab =>
+            tab.setAttribute("aria-selected", String(tab === button)));
+
+        if (listRenderers[key]) listRenderers[key]();
+    });
+
+
+    // ==========================================
+    // MAINTENANCE
+    // ==========================================
+
+    let maintenanceRequests = [];
+    let maintenanceJson = "";
+
+    const MAINTENANCE_SHOWN = {
+        OPEN: r => r.status === "SUBMITTED" || r.status === "APPROVED",
+        FIXED: r => r.status === "FIXED",
+        REJECTED: r => r.status === "REJECTED",
+        ALL: () => true
+    };
+
+    const MAINTENANCE_CHIP = {
+        SUBMITTED: ["is-new", "New"],
+        APPROVED: ["", "Approved · being fixed"],
+        FIXED: ["moved", "Fixed"],
+        REJECTED: ["", "Rejected"]
+    };
+
+    function loadMaintenance() {
+
+        return fetch("/api/management/maintenance", { cache: "no-store" })
+            .then(response => {
+                if (!response.ok) throw new Error("Could not load maintenance requests");
+                return response.json();
+            })
+            .then(requests => {
+
+                const count = status => requests.filter(r => r.status === status).length;
+
+                updateSectionBadge("maintenance", count("SUBMITTED"));
+                setTodo("maintenanceNew", count("SUBMITTED"));
+                setTodo("maintenanceFix", count("APPROVED"));
+
+                setTabCounts("maintenance", {
+                    OPEN: count("SUBMITTED") + count("APPROVED"),
+                    FIXED: count("FIXED"),
+                    REJECTED: count("REJECTED"),
+                    ALL: requests.length
+                });
+
+                // Only redraw when something changed
+                const json = JSON.stringify(requests);
+                if (json === maintenanceJson) return;
+
+                maintenanceJson = json;
+                maintenanceRequests = requests;
+                renderMaintenance();
+            })
+            .catch(error => {
+                console.error(error);
+                document.getElementById("requestsContainer").innerHTML =
+                    emptyText("Unable to load maintenance requests.");
+            });
+    }
+
+    function renderMaintenance() {
+
+        const container = document.getElementById("requestsContainer");
+        const shown = maintenanceRequests.filter(MAINTENANCE_SHOWN[listFilters.maintenance]);
+
+        if (shown.length === 0) {
+            container.innerHTML = emptyText(listFilters.maintenance === "OPEN"
+                ? "Nothing to do. New requests from residents show up here."
+                : "Nothing here.");
+            return;
+        }
+
+        container.innerHTML = shown.map(request => {
+
+            const resident = request.resident || {};
+            const chip = MAINTENANCE_CHIP[request.status] || ["", request.status];
+
+            let actions = "";
+
+            if (request.status === "SUBMITTED") {
+                actions =
+                    '<button type="button" class="approve-button btn-sm" onclick="maintenanceAction(' + request.id + ', \'approve\')">Approve</button>' +
+                    '<button type="button" class="reject-button btn-sm" onclick="maintenanceAction(' + request.id + ', \'reject\')">Reject</button>';
+            }
+
+            if (request.status === "APPROVED") {
+                actions =
+                    '<button type="button" class="fixed-button btn-sm" onclick="maintenanceAction(' + request.id + ', \'fixed\')">' +
+                    '<i class="fa-solid fa-check"></i> Mark as fixed</button>';
+            }
+
+            return '<div class="applicant-card item-card">' +
+                '<div>' +
+                    '<h3>' + escapeHtml(request.description) +
+                        ' <span class="stage-chip ' + chip[0] + '">' + escapeHtml(chip[1]) + '</span></h3>' +
+                    '<p class="meta">' + escapeHtml(resident.name || "Unknown resident") +
+                        ' · ' + escapeHtml(niceWord(resident.house)) + ' room ' + escapeHtml(resident.roomNumber || "?") +
+                        ' · sent ' + escapeHtml(niceDate(request.submittedAt)) +
+                        (request.fixedAt ? ' · fixed ' + escapeHtml(niceDate(request.fixedAt)) : '') + '</p>' +
+                    (request.status === "REJECTED" && request.rejectionReason
+                        ? '<p class="item-note">Reason given: ' + escapeHtml(request.rejectionReason) + '</p>'
+                        : '') +
+                    (request.photoUrl
+                        ? '<button type="button" class="request-photo" onclick="showMaintenancePhoto(' + request.id + ')" ' +
+                          'aria-label="See the photo of: ' + escapeHtml(request.description) + '">' +
+                          '<img src="' + escapeHtml(request.photoUrl) + '" alt="" loading="lazy"></button>'
+                        : '') +
+                '</div>' +
+                (actions ? '<div class="doc-row-actions">' + actions + '</div>' : '') +
+            '</div>';
+
+        }).join("");
+    }
+
+    listRenderers.maintenance = renderMaintenance;
+
+    // The resident's photo, large, in the Barc House pop-up
+    function showMaintenancePhoto(id) {
+
+        const request = maintenanceRequests.find(r => r.id === id);
+        if (!request || !request.photoUrl) return;
+
+        const resident = request.resident || {};
+
+        openDocModal(
+            '<h2 id="docModalTitle">' + escapeHtml(request.description) + '</h2>' +
+            '<p class="card-sub">' + escapeHtml(resident.name || "Unknown resident") + ' · ' +
+                escapeHtml(niceWord(resident.house)) + ' room ' + escapeHtml(resident.roomNumber || "?") +
+                ' · sent ' + escapeHtml(niceDate(request.submittedAt)) + '</p>' +
+            '<a class="request-photo request-photo-wide" href="' + escapeHtml(request.photoUrl) + '" target="_blank" rel="noopener" title="Open full size">' +
+                '<img src="' + escapeHtml(request.photoUrl) + '" alt="Photo of the problem, sent by ' +
+                escapeHtml(resident.name || "the resident") + '"></a>' +
+            '<div class="modal-actions"><a class="btn btn-outline" href="' + escapeHtml(request.photoUrl) +
+                '" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> Open full size</a>' +
+                '<button type="button" class="btn btn-primary" onclick="closeDocModal()">Done</button></div>');
+    }
+
+    async function maintenanceAction(id, action) {
+
+        let url = "/api/management/maintenance/" + id + "/" + action;
+
+        if (action === "reject") {
+
+            const reason = await bhPrompt("Why is this request being rejected? The resident will see this note.", {
+                title: "Reject this request",
+                placeholder: "e.g. This is the landlord's responsibility; please contact them directly.",
+                okLabel: "Reject request"
+            });
+
+            if (!reason) return;
+
+            url += "?reason=" + encodeURIComponent(reason);
+        }
+
+        fetch(url, { method: "PUT" })
+            .then(response => {
+                if (!response.ok) throw new Error("Maintenance update failed");
+            })
+            .then(loadMaintenance)
+            .catch(error => {
+                console.error(error);
+                alert("That didn't work. Please try again.");
+            });
+    }
+
+    loadMaintenance();
+
+
+    // ==========================================
+    // APPLICATIONS
+    // ==========================================
+
+    let allApplications = [];
+    let applicationsJson = "";
+
+    // Barc House's usual age range. Only a guide for management on the
+    // dashboard: applicants never see it and it rejects nothing.
+    const USUAL_AGE = { min: 18, max: 32 };
+
+    const APPLICATION_SHOWN = {
+        OPEN: a => (a.status || "NEW") === "NEW" || a.status === "CONTACTED",
+        APPROVED: a => a.status === "APPROVED",
+        DECLINED: a => a.status === "DECLINED",
+        ALL: () => true
+    };
+
+    const APPLICATION_CHIP = {
+        NEW: ["is-new", "New"],
+        CONTACTED: ["", "Contacted"],
+        APPROVED: ["moved", "Approved"],
+        DECLINED: ["", "Declined"]
+    };
+
+    function loadApplications() {
+
+        return fetch("/api/applications", { cache: "no-store" })
+            .then(response => {
+                if (!response.ok) throw new Error("Could not load applications");
+                return response.json();
+            })
+            .then(applications => {
+
+                const count = status => applications.filter(a => (a.status || "NEW") === status).length;
+
+                updateSectionBadge("applications", count("NEW"));
+                setTodo("applications", count("NEW"));
+
+                setTabCounts("applications", {
+                    OPEN: count("NEW") + count("CONTACTED"),
+                    APPROVED: count("APPROVED"),
+                    DECLINED: count("DECLINED"),
+                    ALL: applications.length
+                });
+
+                const json = JSON.stringify(applications);
+                if (json === applicationsJson) return;
+
+                applicationsJson = json;
+                allApplications = applications;
+                renderApplications();
+            })
+            .catch(error => {
+                console.error("Applications error:", error);
+                document.getElementById("applicationsContainer").innerHTML =
+                    emptyText("Unable to load applications.");
+            });
+    }
+
+    function renderApplications() {
+
+        const container = document.getElementById("applicationsContainer");
+        const shown = allApplications.filter(APPLICATION_SHOWN[listFilters.applications]);
+
+        if (shown.length === 0) {
+            container.innerHTML = emptyText(listFilters.applications === "OPEN"
+                ? "No applications to review. New ones from the website show up here."
+                : "Nothing here.");
+            return;
+        }
+
+        container.innerHTML = shown.map(application => {
+
+            const status = application.status || "NEW";
+            const chip = APPLICATION_CHIP[status] || ["", status];
+
+            let actions = "";
+
+            if (status === "NEW" || status === "CONTACTED") {
+                actions =
+                    '<button type="button" class="approve-button btn-sm" onclick="openApproval(' + application.id + ')">Approve</button>' +
+                    '<button type="button" class="reject-button btn-sm" onclick="updateApplicationStatus(' + application.id + ', \'DECLINED\')">Decline</button>' +
+                    (status === "NEW"
+                        ? '<button type="button" class="btn btn-outline btn-sm" onclick="updateApplicationStatus(' + application.id + ', \'CONTACTED\')">Mark as contacted</button>'
+                        : '');
+            }
+
+            if (status === "APPROVED") {
+                actions = '<button type="button" class="btn btn-outline btn-sm" onclick="openSection(\'applicants\')">See in Moving in</button>';
+            }
+
+            const age = application.age;
+            const outsideUsualAge = age != null && (age < USUAL_AGE.min || age > USUAL_AGE.max);
+
+            return '<div class="applicant-card item-card">' +
+                '<div>' +
+                    '<h3>' + escapeHtml(application.name || "Unknown applicant") +
+                        ' <span class="stage-chip ' + chip[0] + '">' + escapeHtml(chip[1]) + '</span>' +
+                        (outsideUsualAge
+                            ? ' <span class="stage-chip age-flag" title="Usual range ' + USUAL_AGE.min + '–' +
+                              USUAL_AGE.max + '. A guide for you only; the applicant isn\'t told.">Outside usual age range</span>'
+                            : '') +
+                    '</h3>' +
+                    '<p class="meta">' +
+                        (age != null
+                            ? '<strong>Age ' + escapeHtml(age) + '</strong> (born ' +
+                              escapeHtml(niceDate(application.dateOfBirth + "T00:00:00")) + ') · '
+                            : '') +
+                        contactLinks(application.email, application.phone) +
+                        (application.occupation ? ' · ' + escapeHtml(application.occupation) : '') +
+                        ' · sent ' + escapeHtml(niceDate(application.submittedAt)) + '</p>' +
+                    (application.room || application.residence
+                        ? '<p class="meta"><strong>Wants:</strong> ' + escapeHtml(application.room || application.residence) + '</p>'
+                        : '') +
+                    (application.message
+                        ? '<p class="enquiry-message">' + escapeHtml(application.message) + '</p>'
+                        : '') +
+                '</div>' +
+                (actions ? '<div class="doc-row-actions">' + actions + '</div>' : '') +
+            '</div>';
+
+        }).join("");
+    }
+
+    listRenderers.applications = renderApplications;
+
+    async function updateApplicationStatus(applicationId, status) {
+
+        if (status === "DECLINED" && !(await bhConfirm(
+                "The application will move to Declined. You can still see it there.",
+                { title: "Decline this application?", okLabel: "Decline", danger: true }))) return;
+
+        fetch("/api/applications/" + applicationId + "/status?status=" + status, { method: "PUT" })
+            .then(response => {
+                if (!response.ok) throw new Error("Failed to update application status");
+            })
+            .then(loadApplications)
+            .catch(error => {
+                console.error("Application status error:", error);
+                alert("Unable to update the application.");
+            });
+    }
+
+    loadApplications();
+
+
+   // ==========================================
+// LOAD RESIDENTS
+// ==========================================
+
+let allResidents = [];
+let residentsJson = "";
+
+const RESIDENT_SHOWN = {
+    ALL: () => true,
+    PENDING: r => r.pending,
+    ACTIVE: r => r.active && !r.pending,
+    INACTIVE: r => !r.active && !r.pending
+};
+
+// The table, after the tab and the search box
+function showResidents() {
+
+    const search = document.getElementById("residentSearch").value.toLowerCase().trim();
+
+    displayResidents(allResidents
+        .filter(RESIDENT_SHOWN[listFilters.residents])
+        .filter(resident => !search || [resident.name, resident.email, resident.house,
+                resident.roomNumber, resident.username]
+            .some(value => value && String(value).toLowerCase().includes(search))));
+}
+
+listRenderers.residents = showResidents;
+
+function loadResidents() {
+
+    // After a change, always redraw
+    residentsJson = "";
+
+    return fetchResidents();
+}
+
+function fetchResidents() {
+
+    return fetch("/api/management/residents", { cache: "no-store" })
+
+        .then(response => {
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Could not load residents"
+                );
+
+            }
+
+            return response.json();
+
+        })
+
+        .then(residents => {
+
+            // Counts for the tabs and the To do list
+            const pending = residents.filter(r => r.pending).length;
+            const resetRequests = residents.filter(r => r.resetRequestedAt).length;
+
+            setTabCounts("residents", {
+                ALL: residents.length,
+                PENDING: pending,
+                ACTIVE: residents.filter(r => r.active && !r.pending).length,
+                INACTIVE: residents.filter(r => !r.active && !r.pending).length
+            });
+
+            updateSectionBadge("residents", countNewResidents(residents));
+            setTodo("residentsPending", pending);
+            setTodo("residentResets", resetRequests);
+
+            // Password reset requests from "Forgot password?"
+            const resetNotice = document.getElementById("resetRequestsNotice");
+            resetNotice.hidden = resetRequests === 0;
+            document.getElementById("resetRequestsText").textContent =
+                resetRequests +
+                (resetRequests === 1 ? " resident has" : " residents have") +
+                " asked for a password reset. Use More → Reset password on their row" +
+                " and send them the temporary password.";
+
+            // Only redraw when something changed (keeps open menus open)
+            const json = JSON.stringify(residents);
+            if (json === residentsJson) return;
+
+            residentsJson = json;
+            allResidents = residents;
+
+            showResidents();
+
+        })
+
+        .catch(error => {
+
+            console.error(
+                "Residents error:",
+                error
+            );
+
+            document.getElementById(
+                "residentsContainer"
+            ).innerHTML =
+
+                '<tr>' +
+                '<td colspan="5" class="empty">' +
+                'Unable to load residents.' +
+                '</td>' +
+                '</tr>';
+
+            document.getElementById(
+                "residentCount"
+            ).textContent =
+                "Unable to load residents.";
+
+        });
+
+}
+
+loadResidents();
+
+    // ==========================================
+// DISPLAY RESIDENTS
+// ==========================================
+
+function displayResidents(
+    residents
+) {
+
+    const container =
+        document.getElementById(
+            "residentsContainer"
+        );
+
+
+    const count =
+        document.getElementById(
+            "residentCount"
+        );
+
+
+    count.textContent =
+        residents.length +
+        " resident" +
+        (
+            residents.length === 1
+                ? ""
+                : "s"
+        );
+
+
+    if (
+        residents.length === 0
+    ) {
+
+        container.innerHTML =
+
+            '<tr>' +
+            '<td colspan="5" class="empty">' +
+            'No residents found.' +
+            '</td>' +
+            '</tr>';
+
+        return;
+
+    }
+
+
+    container.innerHTML = "";
+
+
+    residents.forEach(
+        resident => {
+
+            const row =
+                document.createElement(
+                    "tr"
+                );
+
+
+            // ==========================================
+            // STATUS
+            // ==========================================
+
+            let statusHTML = "";
+
+            if (resident.pending) {
+
+                statusHTML =
+
+                    '<span class="status-badge pending-status">' +
+                    'Pending' +
+                    '</span>';
+
+            }
+
+            else if (resident.active) {
+
+                statusHTML =
+
+                    '<span class="status-badge active-status">' +
+                    'Active' +
+                    '</span>';
+
+            }
+
+            else {
+
+                statusHTML =
+
+                    '<span class="status-badge inactive-status">' +
+                    'Inactive' +
+                    '</span>';
+
+            }
+
+
+            if (
+                resident.lockedUntil &&
+                new Date(resident.lockedUntil) > new Date()
+            ) {
+
+                statusHTML +=
+                    ' <span class="status-badge inactive-status" ' +
+                    'title="Too many wrong passwords. Unlocks by itself, or use Reset password.">' +
+                    '<i class="fa-solid fa-lock"></i> Locked' +
+                    '</span>';
+
+            }
+
+            if (resident.resetRequestedAt) {
+
+                statusHTML +=
+                    ' <span class="status-badge reset-status">' +
+                    '<i class="fa-solid fa-key"></i> Reset requested' +
+                    '</span>';
+
+            }
+
+
+            // ==========================================
+            // ACTIONS
+            // Approve (new profiles), Details and Documents
+            // stay in view; the rest sit under "More".
+            // ==========================================
+
+            const moreItems =
+                '<button type="button" onclick="openEditResidentForm(' + resident.id + ')">' +
+                    '<i class="fa-solid fa-pen"></i> Edit details</button>' +
+                '<button type="button" onclick="resetResidentPassword(' + resident.id + ')">' +
+                    '<i class="fa-solid fa-key"></i> Reset password</button>' +
+                (resident.pending
+                    ? ''
+                    : resident.active
+                        ? '<button type="button" onclick="deactivateResident(' + resident.id + ')">' +
+                          '<i class="fa-solid fa-user-slash"></i> Deactivate</button>'
+                        : '<button type="button" onclick="activateResident(' + resident.id + ')">' +
+                          '<i class="fa-solid fa-user-check"></i> Activate</button>') +
+                '<button type="button" class="is-danger" onclick="deleteResident(' + resident.id + ')">' +
+                    '<i class="fa-regular fa-trash-can"></i> Delete</button>';
+
+
+            // ==========================================
+            // BUILD ROW
+            // ==========================================
+
+            row.innerHTML =
+
+                '<td><strong class="resident-name">' + escapeHtml(resident.name) + '</strong>' +
+                    '<small class="resident-email">' + escapeHtml(resident.email) + '</small></td>' +
+
+                '<td><span class="house-badge">' + escapeHtml(niceWord(resident.house)) + '</span> ' +
+                    escapeHtml(resident.roomNumber) + '</td>' +
+
+                '<td>' + escapeHtml(resident.username) + '</td>' +
+
+                '<td>' + statusHTML + '</td>' +
+
+                '<td><div class="row-actions">' +
+
+                    (resident.pending
+                        ? '<button class="approve-resident-button" onclick="activateResident(' + resident.id + ')">Approve</button>'
+                        : '') +
+
+                    '<button class="details-button" onclick="viewResidentDetails(' + resident.id + ', this)">Details</button>' +
+
+                    '<button class="details-button" onclick="openResidentDocuments(' + resident.id + ')">Documents</button>' +
+
+                    '<details class="more-menu">' +
+                        '<summary class="details-button">More <i class="fa-solid fa-chevron-down"></i></summary>' +
+                        '<div class="more-list">' + moreItems + '</div>' +
+                    '</details>' +
+
+                '</div></td>';
+
+
+            container.appendChild(
+                row
+            );
+
+        }
+    );
+
+}
+
+    // ==========================================
+    // VIEW RESIDENT DETAILS
+    // ==========================================
+
+    function viewResidentDetails(
+        residentId,
+        button
+    ) {
+
+        // Close an existing details row
+
+        const existingRow =
+            document.querySelector(
+                ".resident-details-row"
+            );
+
+
+        if (existingRow) {
+
+            existingRow.remove();
+
+        }
+
+
+        // Request resident details
+
+        fetch(
+            "/api/management/residents/"
+            + residentId
+        )
+
+        .then(response => {
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Could not load resident details"
+                );
+
+            }
+
+            return response.json();
+
+        })
+
+        .then(resident => {
+
+
+            // Create details row
+
+            const detailsRow =
+                document.createElement(
+                    "tr"
+                );
+
+            detailsRow.className =
+                "resident-details-row";
+
+
+            const detailsCell =
+                document.createElement(
+                    "td"
+                );
+
+            detailsCell.colSpan = 5;
+
+
+            const details =
+                document.createElement(
+                    "div"
+                );
+
+            details.className =
+                "resident-details";
+
+
+            details.innerHTML =
+
+                '<h3>' +
+                escapeHtml(resident.name) +
+                '</h3>' +
+
+
+                '<div class="resident-info-grid">' +
+
+
+                '<div class="resident-info-item">' +
+
+                '<strong>Email</strong>' +
+
+                escapeHtml(resident.email) +
+
+                '</div>' +
+
+
+                '<div class="resident-info-item">' +
+
+                '<strong>House</strong>' +
+
+                escapeHtml(resident.house) +
+
+                '</div>' +
+
+
+                '<div class="resident-info-item">' +
+
+                '<strong>Room</strong>' +
+
+                escapeHtml(resident.roomNumber) +
+
+                '</div>' +
+
+
+                '<div class="resident-info-item">' +
+
+                '<strong>Username</strong>' +
+
+                escapeHtml(resident.username) +
+
+                '</div>' +
+
+
+                '</div>' +
+
+
+                '<div class="maintenance-history">' +
+
+                '<h4>' +
+                'Maintenance History' +
+                '</h4>' +
+
+                '<p class="empty">' +
+                'Loading maintenance history...' +
+                '</p>' +
+
+                '</div>';
+
+
+            detailsCell.appendChild(
+                details
+            );
+
+            detailsRow.appendChild(
+                detailsCell
+            );
+
+
+            // Insert directly below resident row
+
+            const residentRow =
+                button.closest("tr");
+
+
+            residentRow.parentNode.insertBefore(
+                detailsRow,
+                residentRow.nextSibling
+            );
+
+
+            // Load maintenance history
+
+            loadResidentMaintenanceHistory(
+                residentId,
+                details
+            );
+
+        })
+
+        .catch(error => {
+
+            console.error(error);
+
+            alert(
+                "Unable to load resident details."
+            );
+
+        });
+
+    }
+
+
+    // ==========================================
+    // LOAD RESIDENT MAINTENANCE HISTORY
+    // ==========================================
+
+    function loadResidentMaintenanceHistory(
+        residentId,
+        details
+    ) {
+
+        fetch(
+            "/api/management/maintenance"
+        )
+
+        .then(response => {
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Could not load maintenance history"
+                );
+
+            }
+
+            return response.json();
+
+        })
+
+        .then(requests => {
+
+            const historyContainer =
+                details.querySelector(
+                    ".maintenance-history"
+                );
+
+
+            const residentRequests =
+                requests.filter(
+                    request =>
+
+                        request.resident &&
+                        request.resident.id === residentId
+                );
+
+
+            if (
+                residentRequests.length === 0
+            ) {
+
+                historyContainer.innerHTML =
+
+                    '<h4>' +
+                    'Maintenance History' +
+                    '</h4>' +
+
+                    '<p class="empty">' +
+                    'No maintenance requests found.' +
+                    '</p>';
+
+                return;
+
+            }
+
+
+            historyContainer.innerHTML =
+
+                '<h4>' +
+                'Maintenance History' +
+                '</h4>';
+
+
+            residentRequests.forEach(
+                request => {
+
+                    const historyItem =
+                        document.createElement(
+                            "div"
+                        );
+
+                    historyItem.className =
+                        "history-item";
+
+
+                    historyItem.innerHTML =
+
+                        '<strong>' +
+                        escapeHtml(request.description) +
+                        '</strong>' +
+
+
+                        '<p>' +
+                        '<strong>Status:</strong> ' +
+                        escapeHtml(request.status) +
+                        '</p>' +
+
+
+                        '<p>' +
+                        '<strong>Submitted:</strong> ' +
+                        new Date(
+                            request.submittedAt
+                        ).toLocaleString() +
+                        '</p>';
+
+
+                    if (
+                        request.status === "REJECTED" &&
+                        request.rejectionReason
+                    ) {
+
+                        const rejection =
+                            document.createElement(
+                                "p"
+                            );
+
+                        rejection.className =
+                            "history-rejected";
+
+                        rejection.innerHTML =
+                            '<strong>' +
+                            'Reason:</strong> ' +
+                            escapeHtml(request.rejectionReason);
+
+                        historyItem.appendChild(
+                            rejection
+                        );
+
+                    }
+
+
+                    if (
+                        request.status === "FIXED" &&
+                        request.fixedAt
+                    ) {
+
+                        const fixed =
+                            document.createElement(
+                                "p"
+                            );
+
+                        fixed.className =
+                            "history-fixed";
+
+                        fixed.innerHTML =
+                            '<strong>' +
+                            'Fixed:</strong> ' +
+                            new Date(
+                                request.fixedAt
+                            ).toLocaleString();
+
+                        historyItem.appendChild(
+                            fixed
+                        );
+
+                    }
+
+
+                    historyContainer.appendChild(
+                        historyItem
+                    );
+
+                }
+            );
+
+
+            // Close button
+
+            const closeButton =
+                document.createElement(
+                    "button"
+                );
+
+            closeButton.className =
+                "close-details";
+
+            closeButton.textContent =
+                "Close Details";
+
+
+            closeButton.addEventListener(
+                "click",
+                function () {
+
+                    const row =
+                        details.closest(
+                            ".resident-details-row"
+                        );
+
+                    if (row) {
+
+                        row.remove();
+
+                    }
+
+                }
+            );
+
+
+            historyContainer.appendChild(
+                closeButton
+            );
+
+        })
+
+        .catch(error => {
+
+            console.error(error);
+
+            const historyContainer =
+                details.querySelector(
+                    ".maintenance-history"
+                );
+
+            historyContainer.innerHTML =
+
+                '<h4>' +
+                'Maintenance History' +
+                '</h4>' +
+
+                '<p class="empty">' +
+                'Unable to load maintenance history.' +
+                '</p>';
+
+        });
+
+    }
+
+
+    // ==========================================
+    // RESIDENT SEARCH
+    // ==========================================
+
+    // Searching combines with the tab that is open
+    document.getElementById("residentSearch").addEventListener("input", showResidents);
+
+    // ==========================================
+// RESIDENT FORM
+// ==========================================
+
+let editingResidentId = null;
+
+
+// ==========================================
+// OPEN ADD RESIDENT FORM
+// ==========================================
+
+function openAddResidentForm() {
+
+    editingResidentId = null;
+
+    document.getElementById(
+        "residentFormTitle"
+    ).textContent = "Add Resident";
+
+
+    document.getElementById(
+        "residentNameInput"
+    ).value = "";
+
+    document.getElementById(
+        "residentEmailInput"
+    ).value = "";
+
+    document.getElementById(
+        "residentHouseInput"
+    ).value = "";
+
+    document.getElementById(
+        "residentRoomInput"
+    ).value = "";
+
+    document.getElementById(
+        "residentUsernameInput"
+    ).value = "";
+
+    document.getElementById(
+        "residentPasswordInput"
+    ).value = "";
+
+
+    // Show username and password for new residents
+
+    document.getElementById(
+        "residentUsernameInput"
+    ).style.display = "block";
+
+    document.getElementById(
+        "residentPasswordInput"
+    ).style.display = "block";
+
+
+    document.getElementById(
+        "residentFormContainer"
+    ).classList.remove("collapsed");
+
+}
+
+
+// ==========================================
+// CLOSE RESIDENT FORM
+// ==========================================
+
+function closeResidentForm() {
+
+    document.getElementById(
+        "residentFormContainer"
+    ).classList.add("collapsed");
+
+}
+
+
+// ==========================================
+// SAVE RESIDENT
+// ==========================================
+
+// ==========================================
+// SAVE RESIDENT
+// ==========================================
+
+function saveResident() {
+
+    const name =
+        document.getElementById(
+            "residentNameInput"
+        ).value.trim();
+
+
+    const email =
+        document.getElementById(
+            "residentEmailInput"
+        ).value.trim();
+
+
+    const house =
+        document.getElementById(
+            "residentHouseInput"
+        ).value.trim();
+
+
+    const roomNumber =
+        document.getElementById(
+            "residentRoomInput"
+        ).value.trim();
+
+
+    const username =
+        document.getElementById(
+            "residentUsernameInput"
+        ).value.trim();
+
+
+    const password =
+        document.getElementById(
+            "residentPasswordInput"
+        ).value.trim();
+
+
+    // ==========================================
+    // VALIDATE BASIC DETAILS
+    // ==========================================
+
+    if (
+        !name ||
+        !email ||
+        !house ||
+        !roomNumber
+    ) {
+
+        alert(
+            "Please fill in all resident details."
+        );
+
+        return;
+    }
+
+
+    // ==========================================
+    // EDIT EXISTING RESIDENT
+    // ==========================================
+
+    if (editingResidentId !== null) {
+
+        const updatedResident = {
+
+            name: name,
+
+            email: email,
+
+            house: house,
+
+            roomNumber: roomNumber
+
+        };
+
+
+        fetch(
+            "/api/management/residents/"
+            + editingResidentId,
+            {
+
+                method: "PUT",
+
+                headers: {
+                    "Content-Type":
+                        "application/json"
+                },
+
+                body: JSON.stringify(
+                    updatedResident
+                )
+
+            }
+        )
+
+        .then(async response => {
+
+            if (!response.ok) {
+
+                // Show the server's reason, e.g. "Please check the email address."
+                const data =
+                    await response.json().catch(() => ({}));
+
+                throw new Error(
+                    data.message || "Unable to update resident."
+                );
+
+            }
+
+            return response.json();
+
+        })
+
+        .then(() => {
+
+            alert(
+                "Resident updated successfully!"
+            );
+
+            closeResidentForm();
+
+            editingResidentId = null;
+
+            loadResidents();
+
+        })
+
+        .catch(error => {
+
+            console.error(error);
+
+            alert(
+                error.message
+            );
+
+        });
+
+
+        return;
+    }
+
+
+    // ==========================================
+    // ADD NEW RESIDENT
+    // ==========================================
+
+    if (!username || !password) {
+
+        alert(
+            "Username and password are required " +
+            "when adding a new resident."
+        );
+
+        return;
+    }
+
+
+    if (password.length < 8) {
+
+        alert(
+            "The password must be at least 8 characters."
+        );
+
+        return;
+    }
+
+
+    const resident = {
+
+        name: name,
+
+        email: email,
+
+        house: house,
+
+        roomNumber: roomNumber,
+
+        username: username,
+
+        password: password
+
+    };
+
+
+    fetch(
+        "/api/management/residents",
+        {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type":
+                    "application/json"
+            },
+
+            body: JSON.stringify(
+                resident
+            )
+
+        }
+    )
+
+    .then(async response => {
+
+        if (!response.ok) {
+
+            // Show the server's reason, e.g. password too short
+            const data =
+                await response.json().catch(() => ({}));
+
+            throw new Error(
+                data.message || "Failed to add resident"
+            );
+
+        }
+
+        return response.json();
+
+    })
+
+    .then(() => {
+
+        alert(
+            "Resident added successfully!"
+        );
+
+        closeResidentForm();
+
+        loadResidents();
+
+    })
+
+    .catch(error => {
+
+        console.error(error);
+
+        alert(
+            "Unable to add resident. " +
+            error.message
+        );
+
+    });
+
+}
+
+
+// ==========================================
+// OPEN EDIT RESIDENT FORM
+// ==========================================
+
+function openEditResidentForm(residentId) {
+
+    const resident =
+        allResidents.find(
+            resident => resident.id === residentId
+        );
+
+
+    if (!resident) {
+
+        alert(
+            "Resident could not be found."
+        );
+
+        return;
+    }
+
+
+    // Store the resident we're editing
+
+    editingResidentId =
+        residentId;
+
+
+    // Change form title
+
+    document.getElementById(
+        "residentFormTitle"
+    ).textContent =
+        "Edit Resident";
+
+
+    // Fill in existing information
+
+    document.getElementById(
+        "residentNameInput"
+    ).value =
+        resident.name || "";
+
+
+    document.getElementById(
+        "residentEmailInput"
+    ).value =
+        resident.email || "";
+
+
+    document.getElementById(
+        "residentHouseInput"
+    ).value =
+        resident.house || "";
+
+
+    document.getElementById(
+        "residentRoomInput"
+    ).value =
+        resident.roomNumber || "";
+
+
+    // Hide username and password
+    // during editing
+
+    document.getElementById(
+        "residentUsernameInput"
+    ).style.display =
+        "none";
+
+
+    document.getElementById(
+        "residentPasswordInput"
+    ).style.display =
+        "none";
+
+
+    // Show the form
+
+    document.getElementById(
+        "residentFormContainer"
+    ).classList.remove(
+        "collapsed"
+    );
+
+}
+
+// ==========================================
+// DEACTIVATE RESIDENT
+// ==========================================
+
+async function deactivateResident(residentId) {
+
+    const confirmed =
+        await bhConfirm(
+            "They won't be able to sign in until you activate them again.",
+            { title: "Deactivate this resident?", okLabel: "Deactivate", danger: true }
+        );
+
+    if (!confirmed) {
+        return;
+    }
+
+
+    fetch(
+        "/api/management/residents/"
+        + residentId
+        + "/deactivate",
+        {
+            method: "PUT"
+        }
+    )
+
+    .then(response => {
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Failed to deactivate resident"
+            );
+
+        }
+
+        return response.json();
+
+    })
+
+    .then(() => {
+
+        alert(
+            "Resident deactivated successfully."
+        );
+
+        loadResidents();
+
+    })
+
+    .catch(error => {
+
+        console.error(error);
+
+        alert(
+            "Unable to deactivate resident."
+        );
+
+    });
+
+}
+
+
+// ==========================================
+// ACTIVATE RESIDENT
+// ==========================================
+
+async function activateResident(residentId) {
+
+    const resident = allResidents.find(r => r.id === residentId);
+
+    const confirmed =
+        await bhConfirm(
+            "They'll be able to sign in to the resident portal.",
+            {
+                title: (resident && resident.pending ? "Approve " : "Activate ") +
+                    (resident ? resident.name : "this resident") + "?",
+                okLabel: resident && resident.pending ? "Approve" : "Activate",
+                icon: "fa-user-check"
+            }
+        );
+
+    if (!confirmed) {
+        return;
+    }
+
+
+    fetch(
+        "/api/management/residents/"
+        + residentId
+        + "/activate",
+        {
+            method: "PUT"
+        }
+    )
+
+    .then(response => {
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Failed to activate resident"
+            );
+
+        }
+
+        return response.json();
+
+    })
+
+    .then(() => {
+
+        alert(
+            "Resident activated successfully."
+        );
+
+        loadResidents();
+
+    })
+
+    .catch(error => {
+
+        console.error(error);
+
+        alert(
+            "Unable to activate resident."
+        );
+
+    });
+
+}
+
+// ==========================================
+// RESET RESIDENT PASSWORD
+// ==========================================
+
+async function resetResidentPassword(residentId) {
+
+    const resident =
+        allResidents.find(
+            resident => resident.id === residentId
+        );
+
+    if (!resident) {
+        alert("Resident could not be found.");
+        return;
+    }
+
+    const confirmed =
+        await bhConfirm(
+            "Their current password will stop working. You'll get a " +
+            "temporary password to give them, and they'll choose a new " +
+            "one when they sign in.",
+            { title: "Reset " + resident.name + "'s password?", okLabel: "Reset password", icon: "fa-key" }
+        );
+
+    if (!confirmed) {
+        return;
+    }
+
+    fetch(
+        "/api/management/residents/"
+        + residentId
+        + "/reset-password",
+        {
+            method: "PUT"
+        }
+    )
+
+    .then(response => {
+
+        if (!response.ok) {
+            throw new Error("Failed to reset password");
+        }
+
+        return response.json();
+    })
+
+    .then(data => {
+
+        showTemporaryPassword(resident, data.temporaryPassword);
+
+        loadResidents();
+    })
+
+    .catch(error => {
+
+        console.error(error);
+
+        alert("Unable to reset the password.");
+    });
+}
+
+
+// Shows the temporary password once, with a copy button.
+
+function showTemporaryPassword(resident, temporaryPassword) {
+
+    document.getElementById("tempPasswordName").textContent =
+        resident.name;
+
+    document.getElementById("tempPasswordUsername").textContent =
+        resident.username;
+
+    document.getElementById("tempPasswordValue").textContent =
+        temporaryPassword;
+
+    const copyButton =
+        document.getElementById("tempPasswordCopy");
+
+    copyButton.innerHTML =
+        '<i class="fa-regular fa-copy"></i> Copy';
+
+    copyButton.onclick = function () {
+
+        navigator.clipboard.writeText(temporaryPassword)
+            .then(() => {
+                copyButton.innerHTML =
+                    '<i class="fa-solid fa-check"></i> Copied';
+            });
+    };
+
+    document.getElementById("tempPasswordOverlay").style.display =
+        "flex";
+}
+
+
+function closeTemporaryPassword() {
+
+    document.getElementById("tempPasswordValue").textContent = "";
+
+    document.getElementById("tempPasswordOverlay").style.display =
+        "none";
+}
+
+
+// ==========================================
+// DELETE RESIDENT
+// ==========================================
+
+async function deleteResident(residentId) {
+
+    const resident =
+        allResidents.find(
+            resident => resident.id === residentId
+        );
+
+
+    if (!resident) {
+
+        alert(
+            "Resident could not be found."
+        );
+
+        return;
+    }
+
+
+    const confirmed =
+        await bhConfirm(
+            "Their account, maintenance requests and documents will be " +
+            "deleted for good. This can't be undone.",
+            { title: "Delete " + resident.name + "?", okLabel: "Delete for good", danger: true }
+        );
+
+
+    if (!confirmed) {
+        return;
+    }
+
+
+    fetch(
+        "/api/management/residents/"
+        + residentId,
+        {
+            method: "DELETE"
+        }
+    )
+
+    .then(response => {
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Failed to delete resident"
+            );
+
+        }
+
+        return response;
+
+    })
+
+    .then(() => {
+
+        alert(
+            "Resident deleted successfully."
+        );
+
+        loadResidents();
+
+    })
+
+    .catch(error => {
+
+        console.error(
+            "Delete resident error:",
+            error
+        );
+
+        alert(
+            "Unable to delete resident."
+        );
+
+    });
+
+}
+
+
+
+    // ==========================================
+    // MANAGEMENT ALERT NOTIFICATIONS
+    // ==========================================
+
+    let notificationAudioContext = null;
+    let notificationSoundReady = false;
+    let notificationBaselinesReady = false;
+    let knownMaintenanceIds = new Set();
+    let knownApplicationIds = new Set();
+
+    function initializeNotificationSound() {
+        try {
+            if (!notificationAudioContext) {
+                notificationAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (notificationAudioContext.state === "suspended") {
+                notificationAudioContext.resume();
+            }
+            notificationSoundReady = true;
+        } catch (error) {
+            console.warn("Notification sound could not be initialized:", error);
+        }
+    }
+
+    // Browser audio is unlocked by the manager's first interaction with this page.
+    document.addEventListener("pointerdown", initializeNotificationSound, { once: true });
+    document.addEventListener("keydown", initializeNotificationSound, { once: true });
+
+    function playManagementNotificationSound() {
+        if (!notificationSoundReady || !notificationAudioContext) return;
+
+        try {
+            if (notificationAudioContext.state === "suspended") {
+                notificationAudioContext.resume();
+            }
+
+            const now = notificationAudioContext.currentTime;
+            const oscillator = notificationAudioContext.createOscillator();
+            const gain = notificationAudioContext.createGain();
+
+            oscillator.type = "sine";
+            oscillator.frequency.setValueAtTime(880, now);
+            oscillator.frequency.setValueAtTime(1174, now + 0.12);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+            oscillator.connect(gain);
+            gain.connect(notificationAudioContext.destination);
+            oscillator.start(now);
+            oscillator.stop(now + 0.45);
+        } catch (error) {
+            console.warn("Notification sound failed:", error);
+        }
+    }
+
+    function showManagementAlert(message) {
+        const alertBox = document.createElement("div");
+        alertBox.textContent = "🔔 " + message;
+        alertBox.style.position = "fixed";
+        alertBox.style.top = "20px";
+        alertBox.style.right = "20px";
+        alertBox.style.zIndex = "9999";
+        alertBox.style.background = "#1f2937";
+        alertBox.style.color = "white";
+        alertBox.style.padding = "14px 18px";
+        alertBox.style.borderRadius = "8px";
+        alertBox.style.boxShadow = "0 4px 15px rgba(0,0,0,0.2)";
+        alertBox.style.fontWeight = "600";
+        alertBox.style.maxWidth = "360px";
+        document.body.appendChild(alertBox);
+        setTimeout(() => alertBox.remove(), 5000);
+    }
+
+    function getIds(items) {
+        return new Set((items || [])
+            .map(item => item && item.id)
+            .filter(id => id !== undefined && id !== null)
+            .map(id => String(id)));
+    }
+
+    function findNewIds(currentIds, knownIds) {
+        return [...currentIds].filter(id => !knownIds.has(id));
+    }
+
+    async function checkForNewManagementAlerts() {
+        try {
+            const [maintenanceResponse, applicationsResponse, residentsResponse] = await Promise.all([
+                fetch("/api/management/maintenance", { cache: "no-store" }),
+                fetch("/api/applications", { cache: "no-store" }),
+                fetch("/api/management/residents", { cache: "no-store" })
+            ]);
+
+            if (!maintenanceResponse.ok || !applicationsResponse.ok) return;
+
+            const [maintenanceRequests, applications] = await Promise.all([
+                maintenanceResponse.json(),
+                applicationsResponse.json()
+            ]);
+
+            // Keep the "new" tags current while the page stays open
+            updateSectionBadge(
+                "maintenance",
+                maintenanceRequests.filter(request => request.status === "SUBMITTED").length
+            );
+
+            updateSectionBadge(
+                "applications",
+                applications.filter(application => (application.status || "NEW") === "NEW").length
+            );
+
+            if (residentsResponse.ok) {
+                updateSectionBadge("residents", countNewResidents(await residentsResponse.json()));
+            }
+
+            const currentMaintenanceIds = getIds(maintenanceRequests);
+            const currentApplicationIds = getIds(applications);
+
+            // Existing records at login are not treated as new alerts.
+            if (!notificationBaselinesReady) {
+                knownMaintenanceIds = currentMaintenanceIds;
+                knownApplicationIds = currentApplicationIds;
+                notificationBaselinesReady = true;
+                return;
+            }
+
+            const newMaintenanceIds = findNewIds(currentMaintenanceIds, knownMaintenanceIds);
+            const newApplicationIds = findNewIds(currentApplicationIds, knownApplicationIds);
+
+            if (newMaintenanceIds.length > 0) {
+                playManagementNotificationSound();
+                showManagementAlert(
+                    newMaintenanceIds.length === 1
+                        ? "New maintenance request received."
+                        : `${newMaintenanceIds.length} new maintenance requests received.`
+                );
+            }
+
+            if (newApplicationIds.length > 0) {
+                playManagementNotificationSound();
+                showManagementAlert(
+                    newApplicationIds.length === 1
+                        ? "New accommodation application received."
+                        : `${newApplicationIds.length} new accommodation applications received.`
+                );
+            }
+
+            knownMaintenanceIds = currentMaintenanceIds;
+            knownApplicationIds = currentApplicationIds;
+            loadApplications();
+            loadMaintenance();
+        } catch (error) {
+            console.warn("Management notification check failed:", error);
+        }
+    }
+
+    // This script is only present on management.html, so residents are unaffected.
+    checkForNewManagementAlerts();
+    setInterval(checkForNewManagementAlerts, 10000);
+
+</script>
+
+
+<script>
+
+// ==========================================
+// APPLICANTS AND DOCUMENTS
+// ==========================================
+
+const REVIEW_TEXT = { WAITING: "Waiting for check", ACCEPTED: "Accepted", REJECTED: "Sent back" };
+
+const STATUS_TEXT = {
+    TO_DO: "To do", WAITING: "To check", REDO: "Sent back", DONE: "Done", NOT_NEEDED: "Not needed"
+};
+
+let checklistItems = [];
+
+
+function formatDate(value) {
+    return value ? new Date(value).toLocaleDateString(undefined,
+        { day: "numeric", month: "short", year: "numeric" }) : "";
+}
+
+function formatSize(bytes) {
+    return bytes > 1024 * 1024
+        ? (bytes / 1024 / 1024).toFixed(1) + " MB"
+        : Math.max(1, Math.round(bytes / 1024)) + " KB";
+}
+
+function titleCase(value) {
+    value = String(value || "").toLowerCase();
+    return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+
+// Sends a request and gives back the JSON, or throws with
+// the server's message so it can be shown to Donna.
+async function api(url, options) {
+
+    const response = await fetch(url, Object.assign({ cache: "no-store" }, options || {}));
+    const data = response.status === 204 ? {} : await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(data.message || "Something went wrong. Please try again.");
+    }
+
+    return data;
+}
+
+function jsonBody(method, body) {
+    return { method: method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+}
+
+
+// ==========================================
+// SECTION DROPDOWNS (Applicants, Documents)
+// ==========================================
+
+function toggleSection(key) {
+
+    const section = document.getElementById(key + "Section");
+    const arrow = document.getElementById(key + "Arrow");
+    const opening = section.classList.contains("collapsed");
+
+    section.classList.toggle("collapsed", !opening);
+    arrow.textContent = opening ? "▼" : "▶";
+}
+
+
+// ==========================================
+// POP-UP
+// ==========================================
+
+let modalRefresh = null;
+
+function openDocModal(html, refresh) {
+
+    document.getElementById("docModalBody").innerHTML = html;
+    document.getElementById("docModal").hidden = false;
+    document.body.style.overflow = "hidden";
+    modalRefresh = refresh || null;
+}
+
+function closeDocModal() {
+
+    document.getElementById("docModal").hidden = true;
+    document.getElementById("docModalBody").innerHTML = "";
+    document.body.style.overflow = "";
+    modalRefresh = null;
+}
+
+document.getElementById("docModal").addEventListener("click", event => {
+    if (event.target.id === "docModal") closeDocModal();
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !document.getElementById("docModal").hidden) closeDocModal();
+});
+
+
+// ==========================================
+// APPROVE AN APPLICATION
+// Room, username and the approval email, then
+// the password link to copy (or that was emailed).
+// ==========================================
+
+async function openApproval(applicationId) {
+
+    let draft;
+
+    try {
+        draft = await api("/api/management/applications/" + applicationId + "/approval-draft");
+    } catch (error) {
+        alert(error.message);
+        return;
+    }
+
+    const houses = ["IRENE", "KAROO"];
+
+    openDocModal(
+        '<h2 id="docModalTitle">Approve ' + escapeHtml(draft.name || "applicant") + '</h2>' +
+        '<p class="card-sub">They get an applicant account to upload their documents. ' +
+        'Check the room, then send the approval email (you can edit the message).</p>' +
+
+        '<form id="approvalForm" class="modal-grid">' +
+            '<label>House<select name="house" required>' +
+                '<option value="">Choose…</option>' +
+                houses.map(h => '<option value="' + h + '"' + (draft.house === h ? " selected" : "") + '>' +
+                    titleCase(h) + '</option>').join("") +
+            '</select></label>' +
+            '<label>Room number<input name="roomNumber" type="number" min="1" max="99" required value="' +
+                escapeHtml(draft.roomNumber ? Number(draft.roomNumber) : "") + '"></label>' +
+            '<div class="full"><p class="username-label">Their username</p>' +
+                '<div id="approvalUsername" class="username-display small"></div></div>' +
+            '<label class="full">Email to ' + escapeHtml(draft.email || "the applicant") +
+                '<textarea name="message">' + escapeHtml(draft.message) + '</textarea></label>' +
+            '<p class="field-help full">Their username and a link to choose a password are added ' +
+                'below your message automatically.' +
+                (draft.emailReady ? '' : ' <strong>Email isn\'t switched on yet</strong> (see the go-live checklist), ' +
+                'so use "Approve only" and send them the link yourself.') + '</p>' +
+            '<div class="modal-actions full">' +
+                '<button type="button" class="btn btn-outline" data-approve="false">Approve only</button>' +
+                '<button type="button" class="btn btn-primary" data-approve="true"' +
+                    (draft.emailReady ? '' : ' disabled') + '>' +
+                    '<i class="fa-regular fa-paper-plane"></i> Approve and email</button>' +
+            '</div>' +
+        '</form>');
+
+    const form = document.getElementById("approvalForm");
+
+    function updateUsername() {
+
+        const house = form.house.value;
+        const room = Number(form.roomNumber.value);
+        const first = String(draft.name || "").trim().split(/\s+/)[0]
+            .normalize("NFD").replace(/[^A-Za-z]/g, "").toUpperCase() || "APPLICANT";
+
+        document.getElementById("approvalUsername").textContent =
+            house && room >= 1 && room <= 99
+                ? house + "-(" + String(room).padStart(2, "0") + ")-(" + first.slice(0, 20) + ")"
+                : "Choose the house and room";
+    }
+
+    form.addEventListener("input", updateUsername);
+    updateUsername();
+
+    form.querySelectorAll("[data-approve]").forEach(button => {
+
+        button.addEventListener("click", async () => {
+
+            if (!form.reportValidity()) return;
+
+            const sendEmail = button.dataset.approve === "true";
+            button.disabled = true;
+
+            try {
+
+                const result = await api(
+                    "/api/management/applications/" + applicationId + "/approve",
+                    jsonBody("POST", {
+                        house: form.house.value,
+                        roomNumber: form.roomNumber.value,
+                        message: form.message.value,
+                        sendEmail: sendEmail
+                    }));
+
+                showSetupLink(result, "Approved");
+                loadApplications();
+                loadApplicants();
+
+            } catch (error) {
+                alert(error.message);
+                button.disabled = false;
+            }
+        });
+    });
+}
+
+
+function showSetupLink(result, heading) {
+
+    openDocModal(
+        '<h2 id="docModalTitle">' + escapeHtml(heading) + '</h2>' +
+        '<p>' + (result.emailSent
+            ? 'The email is on its way to <strong>' + escapeHtml(result.email) + '</strong>.'
+            : 'No email was sent. Send <strong>' + escapeHtml(result.name) +
+              '</strong> their username and this link (WhatsApp is fine).') + '</p>' +
+        '<p class="username-label">Username</p>' +
+        '<div class="username-display small">' + escapeHtml(result.username) + '</div>' +
+        '<p class="username-label">Link to choose their password</p>' +
+        '<div class="link-box"><input id="setupLinkValue" readonly value="' + escapeHtml(result.setupLink) + '">' +
+        '<button type="button" class="btn btn-outline btn-sm" id="copySetupLink">' +
+        '<i class="fa-regular fa-copy"></i> Copy</button></div>' +
+        '<p class="field-help">Works once, until ' + escapeHtml(formatDate(result.setupLinkExpiresAt)) +
+        '. You can make a new one from Prospective Applicants.</p>' +
+        '<div class="modal-actions"><button type="button" class="btn btn-primary" onclick="closeDocModal()">Done</button></div>');
+
+    document.getElementById("copySetupLink").addEventListener("click", event => {
+        navigator.clipboard.writeText(result.setupLink).then(() => {
+            event.currentTarget.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+        });
+    });
+}
+
+
+// ==========================================
+// PROSPECTIVE APPLICANTS
+// ==========================================
+
+function loadApplicants() {
+
+    return api("/api/management/applicants")
+        .then(applicants => {
+
+            // Tag: uploads to check, plus "forgot password" requests
+            updateSectionBadge("applicants", applicants.reduce((sum, a) =>
+                sum + (a.stage === "MOVED_IN" ? 0 : a.waiting + (a.resetRequestedAt ? 1 : 0)), 0));
+
+            setTodo("finalApproval", applicants.filter(a => a.stage === "DOCUMENTS" && a.complete).length);
+            setTodo("applicantResets", applicants.filter(a => a.stage !== "MOVED_IN" && a.resetRequestedAt).length);
+
+            const container = document.getElementById("applicantsContainer");
+
+            if (applicants.length === 0) {
+                container.innerHTML = '<p class="empty">No approved applicants yet. ' +
+                    'Approve an application to give them an applicant account.</p>';
+                return;
+            }
+
+            container.innerHTML = applicants.map(applicantCard).join("");
+        })
+        .catch(error => {
+            console.error(error);
+            document.getElementById("applicantsContainer").innerHTML =
+                '<p class="empty">Unable to load applicants.</p>';
+        });
+}
+
+
+function stageChip(applicant) {
+
+    if (applicant.stage === "MOVED_IN") return '<span class="stage-chip moved">Resident profile made</span>';
+    if (applicant.stage === "FINAL_APPROVED") return '<span class="stage-chip final">Final approval</span>';
+    if (!applicant.passwordSet) return '<span class="stage-chip">Hasn\'t signed in yet</span>';
+    if (applicant.complete) return '<span class="stage-chip final">Ready for final approval</span>';
+    return '<span class="stage-chip">Uploading documents</span>';
+}
+
+
+function applicantCard(applicant) {
+
+    return '<div class="applicant-card">' +
+        '<div>' +
+            '<h3>' + escapeHtml(applicant.name) + ' ' + stageChip(applicant) +
+                (applicant.waiting ? ' <span class="stage-chip is-new">' + applicant.waiting + ' to check</span>' : '') +
+                (applicant.resetRequestedAt ? ' <span class="stage-chip is-new">Forgot password</span>' : '') +
+            '</h3>' +
+            '<p class="meta">' + escapeHtml(titleCase(applicant.house)) + ' room ' + escapeHtml(applicant.roomNumber) +
+                ' · ' + escapeHtml(applicant.username) + ' · ' + escapeHtml(applicant.email || "") +
+                ' · ' + escapeHtml(applicant.phone || "") + '</p>' +
+            '<div class="progress-bar"><span style="width:' +
+                Math.round(applicant.done / applicant.total * 100) + '%"></span></div>' +
+            '<p class="meta">' + applicant.done + ' of ' + applicant.total + ' documents done</p>' +
+        '</div>' +
+        '<div class="doc-row-actions">' +
+            '<button type="button" class="btn btn-primary btn-sm" onclick="openApplicant(' + applicant.id + ')">' +
+                '<i class="fa-regular fa-folder-open"></i> Open checklist</button>' +
+            (applicant.stage !== "MOVED_IN"
+                ? '<button type="button" class="btn btn-outline btn-sm" onclick="newSetupLink(' + applicant.id + ')">' +
+                  'New password link</button>'
+                : '') +
+            '<button type="button" class="delete-resident-button" onclick="removeApplicant(' + applicant.id + ')">' +
+                'Remove</button>' +
+        '</div>' +
+    '</div>';
+}
+
+
+async function newSetupLink(applicantId) {
+
+    const sendEmail = await bhChoice(
+        "They'll use it to choose a new password. Their old link stops working.",
+        {
+            title: "Make a new password link",
+            icon: "fa-link",
+            choices: [
+                { label: "Just show me the link", value: "no" },
+                { label: "Email it to them", value: "yes", main: true }
+            ]
+        }).then(choice => choice === null ? null : choice === "yes");
+
+    if (sendEmail === null) return;
+
+    try {
+        showSetupLink(
+            await api("/api/management/applicants/" + applicantId + "/setup-link",
+                jsonBody("POST", { sendEmail: sendEmail })),
+            "New password link");
+        loadApplicants();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+
+async function removeApplicant(applicantId) {
+
+    if (!(await bhConfirm(
+            "Their applicant account and the documents they uploaded will be deleted. " +
+            "Anything already moved to a resident account stays. This can't be undone.",
+            { title: "Remove this applicant?", okLabel: "Remove", danger: true }))) return;
+
+    try {
+        await api("/api/management/applicants/" + applicantId, { method: "DELETE" });
+        closeDocModal();
+        loadApplicants();
+        loadDocuments();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+
+// ------------------------------------------
+// One applicant's checklist
+// ------------------------------------------
+
+async function openApplicant(applicantId) {
+
+    let applicant;
+
+    try {
+        applicant = await api("/api/management/applicants/" + applicantId);
+    } catch (error) {
+        alert(error.message);
+        return;
+    }
+
+    const checklist = applicant.checklist;
+    const open = applicant.stage !== "MOVED_IN";
+
+    let html =
+        '<h2 id="docModalTitle">' + escapeHtml(applicant.name) + ' ' + stageChip(applicant) + '</h2>' +
+        '<p class="card-sub">' + escapeHtml(titleCase(applicant.house)) + ' room ' +
+            escapeHtml(applicant.roomNumber) + ' · ' + escapeHtml(applicant.username) + ' · ' +
+            checklist.done + ' of ' + checklist.total + ' done</p>' +
+        '<div class="progress-bar"><span style="width:' +
+            Math.round(checklist.done / checklist.total * 100) + '%"></span></div>';
+
+
+    // Final approval
+
+    if (applicant.stage === "DOCUMENTS") {
+        html += '<div class="modal-actions" style="justify-content:flex-start">' +
+            '<button type="button" class="btn btn-primary" data-final="true">' +
+            '<i class="fa-solid fa-circle-check"></i> Give final approval</button>' +
+            (checklist.complete ? '' : '<span class="field-help">Not all documents are done yet.</span>') +
+            '</div>';
+    } else if (applicant.stage === "FINAL_APPROVED") {
+        html += '<p>Final approval given ' + escapeHtml(formatDate(applicant.finalApprovedAt)) +
+            '. They can now create their resident profile from their portal. ' +
+            '<button type="button" class="btn btn-outline btn-sm" data-undo-final>Undo</button></p>';
+    } else {
+        html += '<p>They\'ve created their resident profile; their documents are on their resident account.</p>';
+    }
+
+
+    // Send them a personal document (their lease, etc.)
+
+    if (open) {
+        html += '<div class="doc-panel"><h3>Send ' + escapeHtml(applicant.name.split(" ")[0]) +
+            ' a document</h3>' + personalUploadForm("applicantId", applicant.id) + '</div>';
+    }
+
+
+    // Checklist
+
+    html += '<div class="doc-panel"><h3>Checklist</h3><div class="checklist">';
+
+    checklist.items.forEach(item => {
+
+        html += '<div class="check-item check-' + item.status.toLowerCase().replace("_", "-") + '">' +
+            '<div class="check-main"><span class="check-dot" aria-hidden="true"></span>' +
+            '<div class="check-text"><h4>' + escapeHtml(item.label) + '</h4></div>' +
+            '<span class="check-status">' + escapeHtml(STATUS_TEXT[item.status]) + '</span></div>';
+
+        const rows = item.forms.map(doc => managementDocRow(doc)).concat(
+            item.uploads.map(doc => managementDocRow(doc)));
+
+        if (item.hasForm && item.forms.length === 0) {
+            html += '<p class="check-note">No form uploaded for this yet.</p>';
+        }
+
+        if (rows.length) html += '<div class="doc-list">' + rows.join("") + '</div>';
+
+        if (open) {
+            html += '<div class="check-actions"><label class="check-optional">' +
+                '<input type="checkbox" data-not-needed="' + escapeHtml(item.item) + '"' +
+                (item.status === "NOT_NEEDED" ? ' checked' : '') + '> Not needed for this applicant</label></div>';
+        }
+
+        html += '</div>';
+    });
+
+    html += '</div></div>';
+
+    if ((checklist.otherDocuments || []).length) {
+        html += '<div class="doc-panel"><h3>Other documents from Barc House</h3><div class="doc-list">' +
+            checklist.otherDocuments.map(doc => managementDocRow(doc)).join("") + '</div></div>';
+    }
+
+    const refresh = () => { openApplicant(applicantId); loadApplicants(); loadDocuments(); };
+
+    openDocModal(html, refresh);
+
+    const body = document.getElementById("docModalBody");
+
+    const finalButton = body.querySelector("[data-final]");
+    if (finalButton) {
+        finalButton.addEventListener("click", async () => {
+
+            if (!checklist.complete && !(await bhConfirm(
+                    "Not all of their documents are done yet.",
+                    { title: "Give final approval anyway?", okLabel: "Yes, approve" }))) return;
+
+            const choice = await bhChoice(
+                "They can then create their resident profile from their applicant portal.",
+                {
+                    title: "Give " + applicant.name + " final approval",
+                    icon: "fa-circle-check",
+                    choices: [
+                        { label: "I'll tell them myself", value: "no" },
+                        { label: "Approve and email them", value: "yes", main: true }
+                    ]
+                });
+
+            if (choice === null) return;
+
+            const sendEmail = choice === "yes";
+
+            try {
+                const result = await api("/api/management/applicants/" + applicantId + "/final-approval",
+                    jsonBody("POST", { sendEmail: sendEmail }));
+                if (sendEmail && !result.emailSent) {
+                    alert("Final approval saved, but email isn't switched on yet, so please let them know yourself.");
+                }
+                refresh();
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+    }
+
+    const undoButton = body.querySelector("[data-undo-final]");
+    if (undoButton) {
+        undoButton.addEventListener("click", () =>
+            api("/api/management/applicants/" + applicantId + "/undo-final-approval", { method: "POST" })
+                .then(refresh).catch(error => alert(error.message)));
+    }
+
+    body.querySelectorAll("[data-not-needed]").forEach(box => {
+        box.addEventListener("change", () =>
+            api("/api/management/applicants/" + applicantId + "/items/" + box.dataset.notNeeded +
+                "/not-needed?value=" + box.checked, { method: "PUT" })
+                .then(refresh).catch(error => alert(error.message)));
+    });
+
+    wireDocumentActions(body, refresh);
+}
+
+
+// ==========================================
+// DOCUMENT ROWS AND ACTIONS (shared by every pop-up)
+// ==========================================
+
+function managementDocRow(doc, showOwner) {
+
+    const review = doc.review;
+
+    let actions = '<a class="btn btn-outline btn-sm" href="' + escapeHtml(doc.downloadUrl) +
+        '?view=true" target="_blank" rel="noopener"><i class="fa-regular fa-eye"></i> View</a>';
+
+    if (!doc.fromBarcHouse && review !== "ACCEPTED") {
+        actions += '<button type="button" class="approve-button btn-sm" data-accept="' + doc.id + '">Accept</button>';
+    }
+
+    if (!doc.fromBarcHouse && review !== "REJECTED") {
+        actions += '<button type="button" class="reject-button btn-sm" data-reject="' + doc.id + '">Send back</button>';
+    }
+
+    if (showOwner && doc.ownerType === "APPLICANT") {
+        actions += '<button type="button" class="btn btn-outline btn-sm" onclick="openApplicant(' +
+            doc.ownerId + ')">Checklist</button>';
+    }
+
+    if (showOwner && doc.ownerType === "RESIDENT") {
+        actions += '<button type="button" class="btn btn-outline btn-sm" onclick="openResidentDocuments(' +
+            doc.ownerId + ')">Their documents</button>';
+    }
+
+    actions += '<button type="button" class="icon-button" title="Delete" aria-label="Delete ' +
+        escapeHtml(doc.fileName) + '" data-delete-doc="' + doc.id + '"><i class="fa-regular fa-trash-can"></i></button>';
+
+    return '<div class="doc-row' + (doc.fromBarcHouse ? ' doc-form' : '') + '">' +
+        '<i class="fa-regular ' + (doc.fromBarcHouse ? 'fa-file-lines' : 'fa-file') + '"></i>' +
+        '<span class="doc-name">' + escapeHtml(doc.title) +
+            '<small>' + (showOwner && doc.ownerName ? escapeHtml(doc.ownerName) + ' · ' : '') +
+            (doc.fromBarcHouse ? 'From Barc House' + (doc.signatureRequired ? ', to sign' : '') : 'Uploaded') +
+            ' · ' + escapeHtml(doc.fileName) + ' · ' + escapeHtml(formatSize(doc.sizeBytes)) +
+            ' · ' + escapeHtml(formatDate(doc.uploadedAt)) + '</small>' +
+            (review === "REJECTED" && doc.reviewNote
+                ? '<span class="doc-note">Sent back: ' + escapeHtml(doc.reviewNote) + '</span>' : '') +
+        '</span>' +
+        (review ? '<span class="review-chip review-' + review.toLowerCase() + '">' +
+            escapeHtml(REVIEW_TEXT[review]) + '</span>' : '<span></span>') +
+        '<span class="doc-row-actions">' + actions + '</span>' +
+    '</div>';
+}
+
+
+function wireDocumentActions(root, refresh) {
+
+    root.querySelectorAll("[data-accept]").forEach(button => button.addEventListener("click", () =>
+        api("/api/management/documents/" + button.dataset.accept + "/review",
+            jsonBody("PUT", { review: "ACCEPTED" }))
+            .then(refresh).catch(error => alert(error.message))));
+
+    root.querySelectorAll("[data-reject]").forEach(button => button.addEventListener("click", async () => {
+
+        const note = await bhPrompt("What needs to change? They'll see this note next to the document.", {
+            title: "Send this document back",
+            icon: "fa-rotate-left",
+            placeholder: "e.g. The statement is older than 3 months.",
+            okLabel: "Send back"
+        });
+
+        if (!note) return;
+
+        api("/api/management/documents/" + button.dataset.reject + "/review",
+            jsonBody("PUT", { review: "REJECTED", note: note }))
+            .then(refresh).catch(error => alert(error.message));
+    }));
+
+    root.querySelectorAll("[data-delete-doc]").forEach(button => button.addEventListener("click", async () => {
+
+        if (!(await bhConfirm("The file will be deleted for good. This can't be undone.",
+                { title: "Delete this document?", okLabel: "Delete", danger: true }))) return;
+
+        api("/api/management/documents/" + button.dataset.deleteDoc, { method: "DELETE" })
+            .then(refresh).catch(error => alert(error.message));
+    }));
+
+    root.querySelectorAll("form[data-personal-upload]").forEach(form =>
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+            uploadDocument(form, refresh);
+        }));
+}
+
+
+// Upload form for one applicant or resident
+function personalUploadForm(ownerField, ownerId) {
+
+    return '<form class="doc-upload-form" data-personal-upload>' +
+        '<input type="hidden" name="audience" value="PERSON">' +
+        '<input type="hidden" name="' + ownerField + '" value="' + ownerId + '">' +
+        '<label>Checklist item' + itemSelect() + '</label>' +
+        '<label>Name (optional for checklist items)<input type="text" name="title" maxlength="120" ' +
+            'placeholder="e.g. Lease 2027"></label>' +
+        '<label class="full">File (PDF, Word or photo, up to 10 MB)' +
+            '<input type="file" name="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required></label>' +
+        '<label class="inline full"><input type="checkbox" name="signatureRequired" value="true" checked> ' +
+            'They need to sign it and upload it back</label>' +
+        '<div class="full"><button type="submit" class="btn btn-primary btn-sm">' +
+            '<i class="fa-solid fa-arrow-up-from-bracket"></i> Send</button></div>' +
+    '</form>';
+}
+
+function itemSelect() {
+
+    return '<select name="item"><option value="">Not a checklist item</option>' +
+        checklistItems.map(item => '<option value="' + escapeHtml(item.item) + '">' +
+            escapeHtml(item.label) + '</option>').join("") + '</select>';
+}
+
+
+async function uploadDocument(form, refresh) {
+
+    const data = new FormData(form);
+
+    if (!data.get("item")) data.delete("item");
+    if (!data.get("signatureRequired")) data.set("signatureRequired", "false");
+
+    const file = data.get("file");
+
+    if (file && file.size > 10 * 1024 * 1024) {
+        alert("That file is too big. The limit is 10 MB.");
+        return;
+    }
+
+    if (!data.get("item") && !String(data.get("title") || "").trim()) {
+        alert("Please give the document a name, or choose its checklist item.");
+        return;
+    }
+
+    const button = form.querySelector("button[type=submit]");
+    button.disabled = true;
+
+    try {
+        await api("/api/management/documents", { method: "POST", body: data });
+        form.reset();
+        refresh();
+    } catch (error) {
+        alert(error.message);
+    }
+
+    button.disabled = false;
+}
+
+
+// ==========================================
+// DOCUMENTS SECTION
+// ==========================================
+
+function loadDocuments() {
+
+    api("/api/management/documents/waiting")
+        .then(waiting => {
+
+            updateSectionBadge("documents", waiting.length);
+            setTodo("documents", waiting.length);
+
+            const container = document.getElementById("waitingDocuments");
+
+            container.innerHTML = waiting.length
+                ? waiting.map(doc => managementDocRow(doc, true)).join("")
+                : '<p class="empty">Nothing waiting. New uploads from applicants and residents show here.</p>';
+
+            wireDocumentActions(container, loadEverything);
+        })
+        .catch(error => console.error(error));
+
+    api("/api/management/documents/shared")
+        .then(shared => {
+
+            const applicants = document.getElementById("sharedApplicantDocs");
+            const residents = document.getElementById("sharedResidentDocs");
+
+            applicants.innerHTML = shared.applicants.length
+                ? shared.applicants.map(doc => managementDocRow(doc)).join("")
+                : '<p class="empty">Nothing shared with applicants yet.</p>';
+
+            residents.innerHTML = shared.residents.length
+                ? shared.residents.map(doc => managementDocRow(doc)).join("")
+                : '<p class="empty">Nothing shared with residents yet.</p>';
+
+            wireDocumentActions(applicants, loadDocuments);
+            wireDocumentActions(residents, loadDocuments);
+        })
+        .catch(error => console.error(error));
+}
+
+
+function loadEverything() {
+
+    loadDocuments();
+    loadApplicants();
+
+    if (modalRefresh) modalRefresh();
+}
+
+
+document.getElementById("sharedUploadForm").addEventListener("submit", event => {
+    event.preventDefault();
+    uploadDocument(event.target, loadDocuments);
+});
+
+
+// ==========================================
+// ONE RESIDENT'S DOCUMENTS
+// ==========================================
+
+async function openResidentDocuments(residentId) {
+
+    const resident = (typeof allResidents !== "undefined" ? allResidents : [])
+        .find(r => r.id === residentId) || { name: "Resident" };
+
+    let documents;
+
+    try {
+        documents = await api("/api/management/residents/" + residentId + "/documents");
+    } catch (error) {
+        alert(error.message);
+        return;
+    }
+
+    const fromBarcHouse = documents.filter(doc => doc.fromBarcHouse);
+    const uploads = documents.filter(doc => !doc.fromBarcHouse);
+
+    const refresh = () => { openResidentDocuments(residentId); loadDocuments(); };
+
+    openDocModal(
+        '<h2 id="docModalTitle">' + escapeHtml(resident.name) + '\'s documents</h2>' +
+        '<p class="card-sub">' + escapeHtml(titleCase(resident.house || "")) +
+            (resident.roomNumber ? ' room ' + escapeHtml(resident.roomNumber) : '') + '</p>' +
+
+        '<div class="doc-panel"><h3>Send a document</h3>' +
+            personalUploadForm("residentId", residentId) + '</div>' +
+
+        '<div class="doc-panel"><h3>Uploaded by ' + escapeHtml(String(resident.name).split(" ")[0]) + '</h3>' +
+            '<div class="doc-list">' + (uploads.length
+                ? uploads.map(doc => managementDocRow(doc)).join("")
+                : '<p class="empty">Nothing uploaded yet.</p>') + '</div></div>' +
+
+        '<div class="doc-panel"><h3>Sent by Barc House</h3>' +
+            '<div class="doc-list">' + (fromBarcHouse.length
+                ? fromBarcHouse.map(doc => managementDocRow(doc)).join("")
+                : '<p class="empty">Nothing sent yet.</p>') + '</div></div>',
+        refresh);
+
+    wireDocumentActions(document.getElementById("docModalBody"), refresh);
+}
+
+
+// ==========================================
+// START
+// ==========================================
+
+api("/api/management/checklist-items")
+    .then(items => {
+
+        checklistItems = items;
+
+        // Fill the checklist drop-down on the shared upload form
+        document.querySelectorAll("[data-item-select]").forEach(select => {
+            select.insertAdjacentHTML("beforeend", items.map(item =>
+                '<option value="' + escapeHtml(item.item) + '">' + escapeHtml(item.label) + '</option>').join(""));
+        });
+    })
+    .catch(error => console.error(error));
+
+// ==========================================
+// ENQUIRIES
+// ==========================================
+
+let allEnquiries = [];
+let enquiriesJson = "";
+
+const ENQUIRY_SHOWN = {
+    OPEN: e => !e.answeredAt,
+    ANSWERED: e => !!e.answeredAt,
+    ALL: () => true
+};
+
+function loadEnquiries() {
+
+    return api("/api/management/enquiries")
+        .then(enquiries => {
+
+            const open = enquiries.filter(e => !e.answeredAt).length;
+
+            updateSectionBadge("enquiries", open);
+            setTodo("enquiries", open);
+            setTabCounts("enquiries", { OPEN: open, ANSWERED: enquiries.length - open, ALL: enquiries.length });
+
+            const json = JSON.stringify(enquiries);
+            if (json === enquiriesJson) return;
+
+            enquiriesJson = json;
+            allEnquiries = enquiries;
+            renderEnquiries();
+        })
+        .catch(error => {
+            console.error(error);
+            document.getElementById("enquiriesContainer").innerHTML =
+                emptyText("Unable to load enquiries.");
+        });
+}
+
+
+function renderEnquiries() {
+
+    const container = document.getElementById("enquiriesContainer");
+    const shown = allEnquiries.filter(ENQUIRY_SHOWN[listFilters.enquiries]);
+
+    container.innerHTML = shown.length
+        ? shown.map(enquiryCard).join("")
+        : emptyText(listFilters.enquiries === "OPEN"
+            ? "Nothing to answer. Questions from the Irene and Karoo pages show up here."
+            : "Nothing here.");
+}
+
+listRenderers.enquiries = renderEnquiries;
+
+
+function enquiryCard(enquiry) {
+
+    const answered = !!enquiry.answeredAt;
+    const whatsapp = whatsAppLink(enquiry.phone);
+
+    return '<div class="applicant-card item-card' + (answered ? ' is-answered' : '') + '">' +
+        '<div>' +
+            '<h3>' + escapeHtml(enquiry.name) +
+                (answered
+                    ? ' <span class="stage-chip moved">Answered</span>'
+                    : ' <span class="stage-chip is-new">New</span>') +
+            '</h3>' +
+            '<p class="meta">' +
+                (enquiry.residence ? 'About ' + escapeHtml(enquiry.residence) + ' · ' : '') +
+                (enquiry.institution ? escapeHtml(enquiry.institution) + ' · ' : '') +
+                'sent ' + escapeHtml(niceDate(enquiry.submittedAt)) + '</p>' +
+            '<p class="enquiry-message">' + escapeHtml(enquiry.message) + '</p>' +
+        '</div>' +
+        '<div class="doc-row-actions">' +
+            '<a class="btn btn-primary btn-sm" href="mailto:' + encodeURIComponent(enquiry.email) +
+                '?subject=' + encodeURIComponent("Your Barc House enquiry") + '" title="' + escapeHtml(enquiry.email) + '">' +
+                '<i class="fa-regular fa-envelope"></i> Email</a>' +
+            (whatsapp
+                ? '<a class="btn btn-outline btn-sm" href="' + whatsapp + '" target="_blank" rel="noopener" title="' +
+                  escapeHtml(enquiry.phone) + '"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>'
+                : '') +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="markEnquiry(' + enquiry.id + ', ' + !answered + ')">' +
+                (answered ? 'Mark as new' : '<i class="fa-solid fa-check"></i> Mark answered') + '</button>' +
+            '<button type="button" class="icon-button" title="Delete" aria-label="Delete enquiry from ' +
+                escapeHtml(enquiry.name) + '" onclick="deleteEnquiry(' + enquiry.id + ')"><i class="fa-regular fa-trash-can"></i></button>' +
+        '</div>' +
+    '</div>';
+}
+
+
+function markEnquiry(id, answered) {
+    api("/api/management/enquiries/" + id + "/answered?value=" + answered, { method: "PUT" })
+        .then(loadEnquiries)
+        .catch(error => alert(error.message));
+}
+
+
+async function deleteEnquiry(id) {
+
+    if (!(await bhConfirm("This can't be undone.",
+            { title: "Delete this enquiry?", okLabel: "Delete", danger: true }))) return;
+
+    api("/api/management/enquiries/" + id, { method: "DELETE" })
+        .then(loadEnquiries)
+        .catch(error => alert(error.message));
+}
+
+
+// "Send a form to everyone" opens the upload form
+document.getElementById("showSharedUpload").addEventListener("click", event => {
+
+    const form = document.getElementById("sharedUploadForm");
+    form.hidden = !form.hidden;
+    event.currentTarget.setAttribute("aria-expanded", String(!form.hidden));
+
+    if (!form.hidden) form.querySelector("select").focus();
+});
+
+
+// Close an open "More" menu when clicking anywhere else
+document.addEventListener("click", event => {
+    document.querySelectorAll(".more-menu[open]").forEach(menu => {
+        if (!menu.contains(event.target)) menu.removeAttribute("open");
+    });
+});
+
+// Place an opened "More" menu under its button (or above it
+// near the bottom of the screen), clear of the table's edges
+function placeMoreMenu(menu) {
+
+    const list = menu.querySelector(".more-list");
+    const button = menu.querySelector("summary").getBoundingClientRect();
+    const height = list.offsetHeight;
+    const below = button.bottom + 6 + height <= window.innerHeight;
+
+    list.style.top = (below ? button.bottom + 6 : Math.max(8, button.top - 6 - height)) + "px";
+    list.style.left = Math.max(8, Math.min(button.right - list.offsetWidth, window.innerWidth - list.offsetWidth - 8)) + "px";
+}
+
+document.addEventListener("toggle", event => {
+    if (event.target.classList && event.target.classList.contains("more-menu") && event.target.open) {
+        placeMoreMenu(event.target);
+    }
+}, true);
+
+// Scrolling would leave a fixed menu behind, so close it
+window.addEventListener("scroll", () => {
+    document.querySelectorAll(".more-menu[open]").forEach(menu => menu.removeAttribute("open"));
+}, { passive: true });
+
+
+loadApplicants();
+loadDocuments();
+loadEnquiries();
+
+// Keep everything current while the page stays open. Lists only
+// redraw when something changed, so open menus stay open.
+setInterval(() => {
+    loadApplicants();
+    loadDocuments();
+    loadEnquiries();
+    loadMaintenance();
+    fetchResidents();
+}, 20000);
+
+</script>
+
+
+
+<!-- ==========================================
+     TEMPORARY PASSWORD
+     ========================================== -->
+
+<div id="tempPasswordOverlay" class="success-overlay" role="dialog" aria-modal="true" aria-labelledby="tempPasswordTitle">
+
+    <div class="success-popup">
+
+        <div class="success-icon"><i class="fa-solid fa-key"></i></div>
+
+        <h2 id="tempPasswordTitle">Password reset</h2>
+
+        <p>
+            Give this temporary password to
+            <strong id="tempPasswordName"></strong>.
+            It's shown only once.
+        </p>
+
+        <p class="username-label">Username</p>
+        <div id="tempPasswordUsername" class="username-display small"></div>
+
+        <p class="username-label">Temporary password</p>
+        <div class="temp-password-row">
+            <div id="tempPasswordValue" class="username-display"></div>
+            <button type="button" id="tempPasswordCopy" class="btn btn-outline btn-sm">
+                <i class="fa-regular fa-copy"></i> Copy
+            </button>
+        </div>
+
+        <p class="field-help" style="margin-bottom: 18px;">
+            When they sign in with it, they'll be asked to choose a new password.
+        </p>
+
+        <button type="button" class="success-ok-button" onclick="closeTemporaryPassword()">
+            Done
+        </button>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sign in | Barc House</title>
+    <link rel="icon" type="image/png" href="/images/BH-logo.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Mr+Dafoe&family=Syne:wght@600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/portal.css">
+    <script src="/js/csrf.js"></script>
+</head>
+
+<body>
+
+<div class="auth">
+
+
+    <!-- ==========================================
+         PHOTO PANEL
+         ========================================== -->
+
+    <aside class="auth-visual">
+
+        <div class="brand">
+            <img src="/images/logo-mark.png" alt="">
+            <span class="brand-text">
+                <span class="brand-name">Barc House</span>
+                <span class="brand-tag">Residence Portal</span>
+            </span>
+        </div>
+
+        <div>
+            <h2>Welcome home.</h2>
+            <p>
+                Residents can log maintenance requests and follow their
+                progress. Management can review applications, residents
+                and requests in one place.
+            </p>
+        </div>
+
+    </aside>
+
+
+    <!-- ==========================================
+         SIGN IN
+         ========================================== -->
+
+    <main class="auth-panel">
+
+        <a href="http://127.0.0.1:5500/index.html"
+           th:href="${siteUrl}"
+           class="auth-top-link">
+            <i class="fa-solid fa-arrow-left"></i> Back to Barc House
+        </a>
+
+        <div class="auth-card">
+
+            <div class="brand auth-mobile-brand">
+                <img src="/images/logo-mark.png" alt="">
+                <span class="brand-text">
+                    <span class="brand-name">Barc House</span>
+                    <span class="brand-tag">Residence Portal</span>
+                </span>
+            </div>
+
+            <!-- WHO IS SIGNING IN -->
+
+            <div class="auth-tabs" role="tablist" aria-label="Sign in as">
+                <button type="button" role="tab" data-tab="resident" aria-selected="true">
+                    <i class="fa-solid fa-house-user"></i> Residents
+                </button>
+                <button type="button" role="tab" data-tab="applicant" aria-selected="false">
+                    <i class="fa-solid fa-file-circle-check"></i> Prospective applicants
+                </button>
+                <button type="button" role="tab" data-tab="management" aria-selected="false">
+                    <i class="fa-solid fa-user-shield"></i> Management
+                </button>
+            </div>
+
+            <div class="auth-head">
+                <h1 id="signInTitle">Resident sign in</h1>
+                <p id="signInHelp">Use the username and password for your resident account.</p>
+            </div>
+
+
+            <!-- PASSWORD CHOSEN FROM THE APPROVAL EMAIL -->
+
+            <div class="alert alert-success" role="status" th:if="${param.setup}">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Your password is saved. Sign in to see your document checklist.</span>
+            </div>
+
+
+            <!-- LOGIN ERROR -->
+
+            <div class="alert alert-error" role="alert" th:if="${param.error}">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>Invalid username or password.</span>
+            </div>
+
+
+            <!-- TOO MANY WRONG PASSWORDS -->
+
+            <div class="alert alert-error" role="alert" th:if="${param.locked}">
+                <i class="fa-solid fa-lock"></i>
+                <span>
+                    Too many attempts. Try again in 15 minutes, or use
+                    <a href="/forgot-password">Forgot password?</a>
+                </span>
+            </div>
+
+
+            <!-- LOGOUT MESSAGE -->
+
+            <div class="alert alert-success" role="status" th:if="${param.logout}">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>You have been signed out successfully.</span>
+            </div>
+
+
+            <!-- LOGIN FORM -->
+
+            <form method="POST" action="/login" th:action="@{/login}">
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="e.g. IRENE-(01)"
+                        autocomplete="username"
+                        autocapitalize="characters"
+                        required
+                        autofocus>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required>
+                </div>
+
+                <button type="submit" class="login-button">
+                    Sign in <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+            </form>
+
+
+            <!-- REGISTER -->
+
+            <div class="divider">OR</div>
+
+            <div class="auth-alt">
+
+                <div data-for="resident">
+                    <p>New resident without an account?</p>
+
+                    <a href="/register" class="btn btn-outline btn-block">
+                        <i class="fa-regular fa-user"></i> Create resident profile
+                    </a>
+                </div>
+
+                <p data-for="applicant" hidden>
+                    Your username and a link to choose your password are in
+                    your approval email from Barc House. Haven't applied yet?
+                    <a th:href="${siteUrl}" href="#">Apply on the website</a>.
+                </p>
+
+                <a href="/forgot-password" class="auth-link">
+                    Forgot password?
+                </a>
+
+            </div>
+
+        </div>
+    </main>
+
+</div>
+
+
+<script>
+
+    // ==========================================
+    // SIGN-IN TABS
+    // All three use the same sign-in; the tab only changes
+    // the wording and links. The account decides where you land.
+    // ==========================================
+
+    const signInText = {
+        resident: {
+            title: "Resident sign in",
+            help: "Use the username and password for your resident account.",
+            placeholder: "e.g. IRENE-(01)"
+        },
+        applicant: {
+            title: "Applicant sign in",
+            help: "For approved applicants uploading their move-in documents.",
+            placeholder: "e.g. IRENE-(01)-(THANDI)"
+        },
+        management: {
+            title: "Management sign in",
+            help: "For Barc House management.",
+            placeholder: "Your management username"
+        }
+    };
+
+    function showSignInTab(tab) {
+
+        const text = signInText[tab] || signInText.resident;
+
+        document.querySelectorAll(".auth-tabs [data-tab]").forEach(button => {
+            button.setAttribute("aria-selected", String(button.dataset.tab === tab));
+        });
+
+        document.querySelectorAll(".auth-alt [data-for]").forEach(part => {
+            part.hidden = part.dataset.for !== tab;
+        });
+
+        document.getElementById("signInTitle").textContent = text.title;
+        document.getElementById("signInHelp").textContent = text.help;
+        document.getElementById("username").placeholder = text.placeholder;
+
+        try { localStorage.setItem("barcSignInTab", tab); } catch (e) { }
+    }
+
+    document.querySelectorAll(".auth-tabs [data-tab]").forEach(button => {
+        button.addEventListener("click", () => showSignInTab(button.dataset.tab));
+    });
+
+    // ?as=applicant (from the password setup page), else the last tab used
+    let startTab = new URLSearchParams(location.search).get("as");
+
+    if (!signInText[startTab]) {
+        try { startTab = localStorage.getItem("barcSignInTab"); } catch (e) { startTab = null; }
+    }
+
+    showSignInTab(signInText[startTab] ? startTab : "resident");
+
+</script>
+
+</body>
+
+</html>

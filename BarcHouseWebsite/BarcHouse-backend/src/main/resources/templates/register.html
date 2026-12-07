@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create profile | Barc House</title>
+    <link rel="icon" type="image/png" href="/images/BH-logo.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Mr+Dafoe&family=Syne:wght@600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/portal.css">
+    <script src="/js/csrf.js"></script>
+
+    <!-- Cloudflare Turnstile "I'm human" check -->
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</head>
+
+<body>
+
+<div class="auth">
+
+
+    <!-- ==========================================
+         PHOTO PANEL
+         ========================================== -->
+
+    <aside class="auth-visual">
+
+        <div class="brand">
+            <img src="/images/logo-mark.png" alt="">
+            <span class="brand-text">
+                <span class="brand-name">Barc House</span>
+                <span class="brand-tag">Residence Portal</span>
+            </span>
+        </div>
+
+        <div>
+            <h2>Set up your resident profile.</h2>
+            <p>
+                Once management approves your profile, you can sign in to
+                log maintenance requests and follow their progress.
+            </p>
+        </div>
+
+    </aside>
+
+
+    <!-- ==========================================
+         REGISTRATION
+         ========================================== -->
+
+    <main class="auth-panel">
+        <div class="auth-card wide">
+
+            <div class="brand auth-mobile-brand">
+                <img src="/images/logo-mark.png" alt="">
+                <span class="brand-text">
+                    <span class="brand-name">Barc House</span>
+                    <span class="brand-tag">Residence Portal</span>
+                </span>
+            </div>
+
+            <div class="auth-head">
+                <h1>Create your profile</h1>
+                <p>For current Barc House residents.</p>
+            </div>
+
+
+            <!-- MESSAGE -->
+
+            <div id="message" class="message" role="alert"></div>
+
+
+            <!-- REGISTRATION FORM -->
+
+            <form id="registrationForm">
+
+                <div class="form-group">
+                    <label for="name">Full name</label>
+                    <input type="text" id="name" autocomplete="name" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" autocomplete="email" placeholder="you@example.com" required>
+                </div>
+
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="house">House</label>
+                        <select id="house" required>
+                            <option value="">Select your house</option>
+                            <option value="Irene">Irene</option>
+                            <option value="Karoo">Karoo</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="roomNumber">Room number</label>
+                        <input type="number" id="roomNumber" placeholder="e.g. 1" min="1" inputmode="numeric" required>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Your username</label>
+                    <input type="text" id="username" class="input-readonly" placeholder="Choose your house and room" readonly>
+                    <p class="field-help">
+                        Created automatically from your house and room number.
+                        You'll use it to sign in.
+                    </p>
+                </div>
+
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm password</label>
+                        <input type="password" id="confirmPassword" autocomplete="new-password" placeholder="Repeat your password" minlength="8" required>
+                    </div>
+
+                </div>
+
+                <!-- Honeypot: hidden from people, bots fill it in -->
+                <div class="hp-field" aria-hidden="true">
+                    <label for="website">Leave this empty</label>
+                    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                </div>
+
+                <!-- "I'm human" check -->
+                <div class="cf-turnstile captcha"
+                     data-sitekey="0x4AAAAAAFgS69ctehwr6pY_"
+                     th:attr="data-sitekey=${captchaSiteKey}"
+                     data-theme="light"
+                     data-size="flexible"></div>
+
+                <button type="submit" class="register-button" id="registerButton">
+                    Create Profile
+                </button>
+
+                <div class="divider">OR</div>
+
+                <button type="button" class="back-button" onclick="window.location.href='/login'">
+                    Back to Sign In
+                </button>
+
+            </form>
+
+
+            <!-- APPROVAL MESSAGE -->
+
+            <div class="auth-note">
+                <i class="fa-solid fa-circle-info"></i>
+                <span>
+                    New profiles must be approved by Barc House management
+                    before you can sign in.
+                </span>
+            </div>
+
+        </div>
+    </main>
+
+</div>
+
+
+<!-- ==========================================
+     SUCCESS POPUP
+     ========================================== -->
+
+<div id="successOverlay" class="success-overlay" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+
+    <div class="success-popup">
+
+        <div class="success-icon"><i class="fa-solid fa-check"></i></div>
+
+        <h2 id="successTitle">Profile created</h2>
+
+        <p>
+            Please wait for Barc House management to approve your
+            profile before you sign in.
+        </p>
+
+        <p class="username-label">Your username</p>
+
+        <div id="successUsername" class="username-display"></div>
+
+        <button type="button" class="success-ok-button" onclick="closeSuccessPopup()">
+            Go to sign in
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    // ==========================================
+    // SUCCESS POPUP
+    // ==========================================
+
+    function showSuccessPopup(username) {
+
+        document.getElementById("successUsername").textContent =
+            username;
+
+        document.getElementById("successOverlay").style.display =
+            "flex";
+    }
+
+
+    // ==========================================
+    // CLOSE SUCCESS POPUP
+    // ==========================================
+
+    function closeSuccessPopup() {
+
+        document.getElementById("successOverlay").style.display =
+            "none";
+
+        window.location.href = "/login";
+    }
+
+
+    // ==========================================
+    // ELEMENTS
+    // ==========================================
+
+    const houseInput = document.getElementById("house");
+    const roomInput = document.getElementById("roomNumber");
+    const usernameInput = document.getElementById("username");
+    const registrationForm = document.getElementById("registrationForm");
+    const message = document.getElementById("message");
+    const registerButton = document.getElementById("registerButton");
+
+
+    // ==========================================
+    // GENERATE USERNAME
+    // ==========================================
+
+    function updateUsername() {
+
+        const house = houseInput.value.trim().toUpperCase();
+        const room = roomInput.value.trim();
+
+        if (house === "" || room === "") {
+            usernameInput.value = "";
+            return;
+        }
+
+        const roomNumber = Number(room);
+
+        if (Number.isNaN(roomNumber) || roomNumber < 1) {
+            usernameInput.value = "";
+            return;
+        }
+
+        const formattedRoom = String(roomNumber).padStart(2, "0");
+
+        usernameInput.value = house + "-(" + formattedRoom + ")";
+    }
+
+    houseInput.addEventListener("change", updateUsername);
+    roomInput.addEventListener("input", updateUsername);
+
+
+    // ==========================================
+    // APPLICANT WITH FINAL APPROVAL
+    // Coming from the applicant portal: fill in their details,
+    // so the documents they uploaded follow them.
+    // ==========================================
+
+    fetch("/api/auth/applicant-prefill", { cache: "no-store" })
+        .then(response => response.ok ? response.json() : {})
+        .then(applicant => {
+
+            if (!applicant || !applicant.house) return;
+
+            document.getElementById("name").value = applicant.name || "";
+            document.getElementById("email").value = applicant.email || "";
+
+            houseInput.value =
+                applicant.house.charAt(0) + applicant.house.slice(1).toLowerCase();
+            roomInput.value = Number(applicant.roomNumber);
+
+            // Keep them matching the approved room and email
+            document.getElementById("email").readOnly = true;
+            roomInput.readOnly = true;
+            houseInput.addEventListener("mousedown", event => event.preventDefault());
+            houseInput.addEventListener("keydown", event => event.preventDefault());
+
+            updateUsername();
+
+            showMessage("Welcome! Your details are filled in from your application. " +
+                "Choose a password for your resident account.", "success");
+        })
+        .catch(() => { });
+
+
+    // ==========================================
+    // "I'M HUMAN" CHECK HELPERS
+    // Each token works once, so reset after a failed attempt.
+    // ==========================================
+
+    function captchaValue() {
+        const field = registrationForm.querySelector('[name="cf-turnstile-response"]');
+        return field ? field.value : "";
+    }
+
+    function resetCaptcha() {
+        if (window.turnstile) {
+            window.turnstile.reset();
+        }
+    }
+
+
+    // ==========================================
+    // SHOW MESSAGE
+    // ==========================================
+
+    function showMessage(text, type) {
+        message.textContent = text;
+        message.className = "message " + type;
+    }
+
+
+    // ==========================================
+    // SUBMIT REGISTRATION
+    // ==========================================
+
+    registrationForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const house = houseInput.value;
+        const roomNumber = roomInput.value.trim();
+        const username = usernameInput.value;
+        const password = document.getElementById("password").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+
+
+        // VALIDATE PASSWORDS
+
+        if (password !== confirmPassword) {
+            showMessage("Passwords do not match.", "error");
+            return;
+        }
+
+
+        // VALIDATE USERNAME
+
+        if (username === "") {
+            showMessage("Please select your house and enter your room number.", "error");
+            return;
+        }
+
+
+        // "I'M HUMAN" CHECK
+
+        const captchaToken = captchaValue();
+
+        if (!captchaToken) {
+            showMessage("Please complete the \"I'm human\" check.", "error");
+            return;
+        }
+
+
+        // DISABLE BUTTON
+
+        registerButton.disabled = true;
+        registerButton.textContent = "Creating Profile...";
+
+
+        // SEND TO BACKEND
+
+        try {
+
+            const response = await fetch("/api/auth/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name: name,
+                    email: email,
+                    house: house,
+                    roomNumber: roomNumber,
+                    password: password,
+                    captchaToken: captchaToken,
+                    website: document.getElementById("website").value
+                })
+            });
+
+            const data = await response.json();
+
+
+            // REGISTRATION SUCCESS
+
+            if (response.ok) {
+
+                registrationForm.reset();
+                usernameInput.value = "";
+                registerButton.disabled = false;
+                registerButton.textContent = "Create Profile";
+
+                showSuccessPopup(data.username);
+                return;
+            }
+
+
+            // REGISTRATION ERROR
+
+            showMessage(data.message || "Unable to create profile.", "error");
+            resetCaptcha();
+
+        } catch (error) {
+
+            console.error(error);
+            showMessage("Unable to connect to the server.", "error");
+            resetCaptcha();
+        }
+
+
+        // RE-ENABLE BUTTON
+
+        registerButton.disabled = false;
+        registerButton.textContent = "Create Profile";
+    });
+
+</script>
+
+</body>
+
+</html>
