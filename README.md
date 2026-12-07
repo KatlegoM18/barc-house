@@ -7,6 +7,13 @@ CornerStone TechDev**, and shared here with the owner's permission.
 
 - **Website:** https://barchouse.co.za
 - **Portal:** https://portal.barchouse.co.za
+## Screenshots
+
+| Website | Residence portal |
+| --- | --- |
+| ![Home page](docs/screenshots/home-hero.png) | ![Portal sign-in](docs/screenshots/portal-sign-in.png) |
+| ![Residences](docs/screenshots/home-residences.png) | ![Management dashboard](docs/screenshots/portal-management-dashboard.png) |
+| ![Karoo rooms](docs/screenshots/karoo-room-cards.png) | ![Application form](docs/screenshots/application-form.png) |
 
 ## What it does
 
