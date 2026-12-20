@@ -1436,6 +1436,19 @@ h3 {
     background: currentColor;
 }
 
+/* A room that is reserved: amber label, no Apply button */
+.room-card .status-pill.is-reserved {
+    color: var(--yellow-ink, #6b4d04);
+}
+
+.btn-reserved {
+    border: 1px dashed var(--line-strong);
+    background: transparent;
+    color: var(--yellow-ink, #6b4d04);
+    cursor: default;
+    pointer-events: none;
+}
+
 .room-body {
     display: flex;
     flex-direction: column;
